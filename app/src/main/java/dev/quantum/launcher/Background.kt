@@ -32,7 +32,6 @@ import kotlin.random.Random
 val QBlue = Color(0xFF4FC3F7)
 val QViolet = Color(0xFFB388FF)
 
-/** Atlasのロゴ: くるくるまわる、黒い銀河(うずまきの腕と、光るまんなか) */
 @Composable
 fun AppLogo(modifier: Modifier = Modifier, spin: Boolean = false) {
     val t = rememberInfiniteTransition(label = "logo")
@@ -98,19 +97,17 @@ fun AppLogo(modifier: Modifier = Modifier, spin: Boolean = false) {
             }
         }
 
-        drawCircle(Color.White.copy(alpha = 0.4f + 0.6f * twinkle.value), w * 0.022f, Offset(c.x + w * 0.40f, c.y - w * 0.32f))
-        drawCircle(Color.White.copy(alpha = 1f - 0.6f * twinkle.value), w * 0.016f, Offset(c.x - w * 0.38f, c.y + w * 0.30f))
-        drawCircle(Color.White.copy(alpha = 0.3f + 0.5f * twinkle.value), w * 0.012f, Offset(c.x - w * 0.30f, c.y - w * 0.40f))
+        drawCircle(Color.White.copy(alpha = 0.4f + 0.6f * twinkle), w * 0.022f, Offset(c.x + w * 0.40f, c.y - w * 0.32f))
+        drawCircle(Color.White.copy(alpha = 1f - 0.6f * twinkle), w * 0.016f, Offset(c.x - w * 0.38f, c.y + w * 0.30f))
+        drawCircle(Color.White.copy(alpha = 0.3f + 0.5f * twinkle), w * 0.012f, Offset(c.x - w * 0.30f, c.y - w * 0.40f))
     }
 }
 
-/** 古い名前(まえの呼びかたのまま使えるようにしてあるよ) */
 @Composable
 fun AtomLogo(modifier: Modifier = Modifier, spin: Boolean = false) {
     AppLogo(modifier, spin)
 }
 
-/** 背景のアニメーションの時計(ガラスの中の背景とズレないように、みんなで共有する) */
 class CosmicClock(val orbit: State<Float>, val twinkle: State<Float>)
 
 @Composable
@@ -149,19 +146,21 @@ fun CosmicBackground(clock: CosmicClock, modifier: Modifier = Modifier) {
     Canvas(modifier.fillMaxSize()) {
         val orbit = clock.orbit.value
         val twinkle = clock.twinkle.value
+        val w = size.width
+        val h = size.height
         drawRect(Color(0xFF0B0A12))
         drawRect(
             Brush.radialGradient(
                 listOf(Color(0xAA5B3FD0), Color.Transparent),
-                center = Offset(size.width * 0.85f, size.height * 0.22f),
-                radius = size.width * 1.0f
+                center = Offset(w * 0.85f, h * 0.22f),
+                radius = w * 1.0f
             )
         )
         drawRect(
             Brush.radialGradient(
                 listOf(Color(0x77235A6A), Color.Transparent),
-                center = Offset(size.width * 0.1f, size.height * 0.82f),
-                radius = size.width * 1.0f
+                center = Offset(w * 0.1f, h * 0.82f),
+                radius = w * 1.0f
             )
         )
 
@@ -170,28 +169,29 @@ fun CosmicBackground(clock: CosmicClock, modifier: Modifier = Modifier) {
             drawCircle(
                 Color.White.copy(alpha = a),
                 radius = 0.6f + s * 1.2f,
-                center = Offset(x * size.width, y * size.height)
+                center = Offset(x * w, y * h)
             )
         }
 
-        val c = Offset(size.width * 0.55f, size.height * 0.42f)
+        val cx = w * 0.55f
+        val cy = h * 0.42f
+        val c = Offset(cx, cy)
         rotate(-22f, pivot = c) {
-            val rx = size.width * 0.75f
+            val rx = w * 0.75f
             val ry = rx * 0.3f
             val rings = listOf(1f to 0.7f, 0.78f to 0.28f, 1.2f to 0.18f)
             for ((k, alpha) in rings) {
                 drawOval(
                     color = Color(0xFF7C86FF).copy(alpha = alpha),
-                    topLeft = Offset(c.x - rx * k, c.y - ry * k),
+                    topLeft = Offset(cx - rx * k, cy - ry * k),
                     size = Size(2f * rx * k, 2f * ry * k),
                     style = Stroke(1.5.dp.toPx())
                 )
             }
             val th = orbit * 2f * PI.toFloat()
-            val pos = Offset(c.x + rx * cos(th), c.y + ry * sin(th))
-        drawCircle(Color.White.copy(alpha = 0.4f + 0.6f * twinkle), w * 0.022f, Offset(c.x + w * 0.40f, c.y - w * 0.32f))
-        drawCircle(Color.White.copy(alpha = 1f - 0.6f * twinkle), w * 0.016f, Offset(c.x - w * 0.38f, c.y + w * 0.30f))
-        drawCircle(Color.White.copy(alpha = 0.3f + 0.5f * twinkle), w * 0.012f, Offset(c.x - w * 0.30f, c.y - w * 0.40f))
+            val pos = Offset(cx + rx * cos(th), cy + ry * sin(th))
+            drawCircle(Color.White.copy(alpha = 0.25f), radius = 12.dp.toPx(), center = pos)
+            drawCircle(Color.White, radius = 4.dp.toPx(), center = pos)
         }
     }
 }
