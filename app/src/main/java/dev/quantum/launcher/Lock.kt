@@ -130,7 +130,9 @@ fun LockScreen(
     onCheck: (String) -> Boolean,
     onUnlock: () -> Unit,
     lang: String,
-    onLang: (String) -> Unit
+    onLang: (String) -> Unit,
+    particlesOn: Boolean = false,
+    season: Season = Season.SPRING
 ) {
     var pw by remember { mutableStateOf("") }
     var err by remember { mutableStateOf("") }
@@ -156,6 +158,11 @@ fun LockScreen(
     Box(Modifier.fillMaxSize()) {
         LocalBackdrop.current?.let { BackdropLayer(it) }
         Box(Modifier.fillMaxSize().background(Color(0x99000000)))
+
+        if (particlesOn) {
+            SeasonalParticles(season, Modifier.fillMaxSize())
+        }
+
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val wide = maxWidth > maxHeight
             if (wide) {
