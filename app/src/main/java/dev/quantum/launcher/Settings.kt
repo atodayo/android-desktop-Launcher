@@ -3,7 +3,6 @@ package dev.quantum.launcher
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
-import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -87,6 +86,16 @@ fun glassName(g: GlassStyle): String = stringResource(
 )
 
 @Composable
+private fun seasonName(s: Season): String = stringResource(
+    when (s) {
+        Season.SPRING -> R.string.season_spring
+        Season.SUMMER -> R.string.season_summer
+        Season.AUTUMN -> R.string.season_autumn
+        Season.WINTER -> R.string.season_winter
+    }
+)
+
+@Composable
 private fun SectionTitle(text: String) {
     Text(
         text,
@@ -120,6 +129,10 @@ fun SettingsScreen(
     onBgMode: (String) -> Unit,
     onPickImage: () -> Unit,
     onPickVideo: () -> Unit,
+    particlesOn: Boolean,
+    onParticlesOn: (Boolean) -> Unit,
+    season: Season,
+    onSeason: (Season) -> Unit,
     onClose: () -> Unit
 ) {
     val ctx = LocalContext.current
@@ -164,7 +177,18 @@ fun SettingsScreen(
             GlassStyle.values().forEach { g ->
                 OptionRow(glassName(g), g == glass) { onGlass(g) }
             }
-                        Text(
+
+            Spacer(Modifier.height(16.dp))
+            SectionTitle(stringResource(R.string.effects_title))
+            OptionRow(stringResource(R.string.effects_on), particlesOn) { onParticlesOn(true) }
+            OptionRow(stringResource(R.string.effects_off), !particlesOn) { onParticlesOn(false) }
+            if (particlesOn) {
+                Season.values().forEach { s ->
+                    OptionRow(seasonName(s), s == season) { onSeason(s) }
+                }
+            }
+
+            Text(
                 "API " + Build.VERSION.SDK_INT + " / liquid: " + GlassDiag.liquid + " / video: " + GlassDiag.video,
                 color = Color(0x99FFFFFF), fontSize = 10.sp,
                 modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
