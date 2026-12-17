@@ -36,4 +36,11 @@
     <string name="bg_pick">选择照片…</string>
     <string name="bg_video">我的视频</string>
     <string name="bg_pick_video">选择视频…</string>
+    <string name="effects_title">季节特效</string>
+    <string name="effects_on">开启</string>
+    <string name="effects_off">关闭</string>
+    <string name="season_spring">春</string>
+    <string name="season_summer">夏</string>
+    <string name="season_autumn">秋</string>
+    <string name="season_winter">冬</string>
 </resources>
