@@ -160,6 +160,8 @@ fun QuantumApp(tick: Int) {
     var mode by rememberSaveable { mutableStateOf(if (Session.unlocked) Mode.Home else Mode.Lock) }
     var lang by remember { mutableStateOf(store.lang()) }
     var glass by remember { mutableStateOf(GlassStyle.fromTag(store.glass())) }
+    var particlesOn by remember { mutableStateOf(store.particlesOn()) }
+    var season by remember { mutableStateOf(Season.fromTag(store.season())) }
     var rootSize by remember { mutableStateOf(IntSize.Zero) }
     val clock = rememberCosmicClock()
 
@@ -309,12 +311,17 @@ fun QuantumApp(tick: Int) {
                     onCheck = { store.checkPw(it) },
                     onUnlock = { Session.unlocked = true; mode = Mode.Home },
                     lang = lang,
-                    onLang = { changeLang(it) }
+                    onLang = { changeLang(it) },
+                    particlesOn = particlesOn,
+                    season = season
                 )
                 1 -> SleepScreen(onWake = { mode = Mode.Home })
                 2 -> RestartScreen(onDone = { Session.unlocked = false; mode = Mode.Lock })
                 else -> Box(Modifier.fillMaxSize()) {
                     BackdropLayer(backdrop)
+                    if (particlesOn) {
+                        SeasonalParticles(season, Modifier.fillMaxSize())
+                    }
                     TopBar(
                         date = date, time = "$hh:$mm", battery = battery, dnd = dnd,
                         onGroup = { mode = Mode.Panel },
@@ -388,6 +395,16 @@ fun QuantumApp(tick: Int) {
                             onBgMode = { changeBg(it) },
                             onPickImage = { picker.launch(arrayOf("image/*")) },
                             onPickVideo = { videoPicker.launch(arrayOf("video/*")) },
+                            particlesOn = particlesOn,
+                            onParticlesOn = {
+                                particlesOn = it
+                                store.setParticlesOn(it)
+                            },
+                            season = season,
+                            onSeason = {
+                                season = it
+                                store.setSeason(it.tag)
+                            },
                             onClose = { mode = Mode.Home }
                         )
                     }
