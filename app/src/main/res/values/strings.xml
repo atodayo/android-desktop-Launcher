@@ -38,4 +38,11 @@
     <string name="bg_pick">Choose a photo…</string>
     <string name="bg_video">Video</string>
     <string name="bg_pick_video">Choose a video…</string>
+    <string name="effects_title">Seasonal effects</string>
+    <string name="effects_on">On</string>
+    <string name="effects_off">Off</string>
+    <string name="season_spring">Spring</string>
+    <string name="season_summer">Summer</string>
+    <string name="season_autumn">Autumn</string>
+    <string name="season_winter">Winter</string>
 </resources>
