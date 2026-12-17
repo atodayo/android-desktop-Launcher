@@ -36,4 +36,11 @@
     <string name="bg_pick">写真をえらぶ…</string>
     <string name="bg_video">えらんだ動画</string>
     <string name="bg_pick_video">動画をえらぶ…</string>
+    <string name="effects_title">季節エフェクト</string>
+    <string name="effects_on">オン</string>
+    <string name="effects_off">オフ</string>
+    <string name="season_spring">春</string>
+    <string name="season_summer">夏</string>
+    <string name="season_autumn">秋</string>
+    <string name="season_winter">冬</string>
 </resources>
