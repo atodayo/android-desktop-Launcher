@@ -14,6 +14,18 @@ object Session {
     var unlocked = false
 }
 
+enum class Season(val tag: String) {
+    SPRING("spring"),
+    SUMMER("summer"),
+    AUTUMN("autumn"),
+    WINTER("winter");
+
+    companion object {
+        fun fromTag(tag: String): Season =
+            values().firstOrNull { it.tag == tag } ?: SPRING
+    }
+}
+
 class Store(ctx: Context) {
     private val sp = ctx.getSharedPreferences("quantum", Context.MODE_PRIVATE)
 
@@ -29,6 +41,13 @@ class Store(ctx: Context) {
 
     fun glass(): String = sp.getString("glass", "frosted") ?: "frosted"
     fun setGlass(tag: String) { sp.edit().putString("glass", tag).apply() }
+
+    // 季節パーティクル
+    fun particlesOn(): Boolean = sp.getBoolean("particles_on", false)
+    fun setParticlesOn(on: Boolean) { sp.edit().putBoolean("particles_on", on).apply() }
+
+    fun season(): String = sp.getString("season", Season.SPRING.tag) ?: Season.SPRING.tag
+    fun setSeason(tag: String) { sp.edit().putString("season", tag).apply() }
 
     fun hasPw(): Boolean = sp.contains("pw")
     fun setPw(p: String) { sp.edit().putString("pw", hash(p)).apply() }
