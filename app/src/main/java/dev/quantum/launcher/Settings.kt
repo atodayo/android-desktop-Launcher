@@ -3,6 +3,7 @@ package dev.quantum.launcher
 import android.os.Build
 import android.provider.Settings
 import androidx.activity.compose.BackHandler
+import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -125,6 +126,8 @@ fun SettingsScreen(
     onLang: (String) -> Unit,
     glass: GlassStyle,
     onGlass: (GlassStyle) -> Unit,
+    liquidOpt: Boolean,
+    onLiquidOpt: (Boolean) -> Unit,
     bgMode: String,
     onBgMode: (String) -> Unit,
     onPickImage: () -> Unit,
@@ -176,6 +179,20 @@ fun SettingsScreen(
             SectionTitle(stringResource(R.string.glass_title))
             GlassStyle.values().forEach { g ->
                 OptionRow(glassName(g), g == glass) { onGlass(g) }
+            }
+            if (glass == GlassStyle.Clear) {
+                Spacer(Modifier.height(8.dp))
+                SectionTitle(stringResource(R.string.liquid_opt_title))
+                OptionRow(stringResource(R.string.opt_on), liquidOpt) { onLiquidOpt(true) }
+                OptionRow(stringResource(R.string.opt_off), !liquidOpt) { onLiquidOpt(false) }
+                if (!liquidOpt) {
+                    Text(
+                        stringResource(R.string.liquid_opt_warning),
+                        color = Color(0xFFFFB86B),
+                        fontSize = 11.sp,
+                        modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                    )
+                }
             }
 
             Spacer(Modifier.height(16.dp))
