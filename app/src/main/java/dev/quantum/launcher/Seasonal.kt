@@ -1,22 +1,21 @@
 package dev.quantum.launcher
 
-import androidx.compose.animation.core.LinearEasing
-import androidx.compose.animation.core.animateFloat
-import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
+import androidx.compose.runtime.withFrameNanos
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
+import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.rotate
 import androidx.compose.ui.unit.dp
-import kotlin.math.PI
 import kotlin.math.sin
 import kotlin.random.Random
 
@@ -32,54 +31,90 @@ private data class SeasonalParticle(
 
 @Composable
 fun SeasonalParticles(season: Season, modifier: Modifier = Modifier) {
-    // 夏はパーティクル無し
-    if (season == Season.SUMMER) return
-
     val particles = remember(season) {
         val r = Random(season.ordinal * 97 + 13)
-        val count = if (season == Season.WINTER) 52 else 36
+        val count = when (season) {
+            Season.WINTER -> 70
+            Season.AUTUMN -> 42
+            Season.SPRING -> 42
+            Season.SUMMER -> 16
+            else -> 0
+        }
         List(count) {
             SeasonalParticle(
                 x = r.nextFloat(),
                 phase = r.nextFloat(),
-                speed = 0.55f + r.nextFloat() * 0.75f,
-                drift = 0.03f + r.nextFloat() * 0.10f,
-                size = 0.6f + r.nextFloat() * 1.2f,
+                speed = when (season) {
+                    Season.SUMMER -> 0.18f + r.nextFloat() * 0.22f
+                    else -> 0.45f + r.nextFloat() * 0.65f
+                },
+                drift = 0.03f + r.nextFloat() * 0.09f,
+                size = 0.5f + r.nextFloat() * 1.3f,
                 spin = -1f + r.nextFloat() * 2f,
                 shade = r.nextFloat()
             )
         }
     }
 
-    val t = rememberInfiniteTransition(label = "seasonal")
-    val progress by t.animateFloat(
-        initialValue = 0f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(tween(14000, easing = LinearEasing)),
-        label = "fall"
-    )
+    // 経過時間を無限に積算（リセットしないのでワープ切れが起きない）
+    var seconds by remember { mutableFloatStateOf(0f) }
+    LaunchedEffect(Unit) {
+        var last = 0L
+        while (true) {
+            withFrameNanos { frame ->
+                if (last != 0L) {
+                    seconds += (frame - last) / 1_000_000_000f
+                }
+                last = frame
+            }
+        }
+    }
 
     Canvas(modifier.fillMaxSize()) {
         val w = size.width
         val h = size.height
 
         particles.forEach { p ->
-            val yNorm = (p.phase + progress * p.speed) % 1f
-            val y = yNorm * (h + 60.dp.toPx()) - 30.dp.toPx()
-            val sway = sin(progress * 2f * PI.toFloat() * (1.2f + p.speed) + p.phase * 6.28f)
-            val x = (p.x + sway * p.drift) * w
-
             when (season) {
                 Season.WINTER -> {
-                    val radius = (1.2f + p.size * 1.8f).dp.toPx()
+                    // ゆっくり落ちて、ほんの少し左右にふわふわ揺れる雪
+                    val travel = seconds * p.speed * 0.055f
+                    val yNorm = (p.phase + travel) % 1f
+                    val y = yNorm * (h + 80.dp.toPx()) - 40.dp.toPx()
+
+                    val sway = sin(seconds * 0.65f * (0.5f + p.speed) + p.phase * 6.28f)
+                    val x = (p.x + sway * 0.022f) * w
+
+                    val radius = (2.2f + p.size * 3.4f).dp.toPx()
+                    val alpha = 0.45f + 0.55f * p.shade
+
                     drawCircle(
-                        color = Color.White.copy(alpha = 0.25f + 0.55f * p.shade),
-                        radius = radius,
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color.White.copy(alpha = alpha),
+                                Color.White.copy(alpha = alpha * 0.35f),
+                                Color.Transparent
+                            ),
+                            center = Offset(x, y),
+                            radius = radius * 1.8f
+                        ),
+                        radius = radius * 1.8f,
+                        center = Offset(x, y)
+                    )
+                    drawCircle(
+                        color = Color.White.copy(alpha = alpha),
+                        radius = radius * 0.55f,
                         center = Offset(x, y)
                     )
                 }
 
                 Season.AUTUMN -> {
+                    val travel = seconds * p.speed * 0.09f
+                    val yNorm = (p.phase + travel) % 1f
+                    val y = yNorm * (h + 80.dp.toPx()) - 40.dp.toPx()
+                    val sway = sin(seconds * 1.1f * (0.6f + p.speed) + p.phase * 6.28f)
+                    val x = (p.x + sway * p.drift) * w
+
                     val leafW = (5f + p.size * 4f).dp.toPx()
                     val leafH = leafW * 0.55f
                     val colors = listOf(
@@ -90,7 +125,7 @@ fun SeasonalParticles(season: Season, modifier: Modifier = Modifier) {
                     )
                     val color = colors[(p.shade * colors.size.toFloat()).toInt().coerceIn(0, colors.lastIndex)]
                     rotate(
-                        degrees = p.spin * 360f * progress + p.phase * 180f,
+                        degrees = p.spin * seconds * 90f + p.phase * 180f,
                         pivot = Offset(x, y)
                     ) {
                         drawOval(
@@ -102,6 +137,12 @@ fun SeasonalParticles(season: Season, modifier: Modifier = Modifier) {
                 }
 
                 Season.SPRING -> {
+                    val travel = seconds * p.speed * 0.09f
+                    val yNorm = (p.phase + travel) % 1f
+                    val y = yNorm * (h + 80.dp.toPx()) - 40.dp.toPx()
+                    val sway = sin(seconds * 1.0f * (0.6f + p.speed) + p.phase * 6.28f)
+                    val x = (p.x + sway * p.drift) * w
+
                     val petal = (4f + p.size * 3f).dp.toPx()
                     val colors = listOf(
                         Color(0xFFFFC1D9),
@@ -111,7 +152,7 @@ fun SeasonalParticles(season: Season, modifier: Modifier = Modifier) {
                     )
                     val color = colors[(p.shade * colors.size.toFloat()).toInt().coerceIn(0, colors.lastIndex)]
                     rotate(
-                        degrees = p.spin * 240f * progress + p.phase * 360f,
+                        degrees = p.spin * seconds * 60f + p.phase * 360f,
                         pivot = Offset(x, y)
                     ) {
                         drawOval(
@@ -120,6 +161,36 @@ fun SeasonalParticles(season: Season, modifier: Modifier = Modifier) {
                             size = Size(petal, petal * 0.7f)
                         )
                     }
+                }
+
+                Season.SUMMER -> {
+                    // 蛍：画面内をゆっくり漂い、明滅する
+                    val cx = (p.x + sin(seconds * 0.35f * (0.5f + p.speed) + p.phase * 6.28f) * 0.08f)
+                    val cy = (p.phase + sin(seconds * 0.25f * (0.5f + p.speed) + p.x * 6.28f) * 0.10f)
+                    val x = cx * w
+                    val y = ((cy % 1f + 1f) % 1f) * h
+
+                    val glow = 0.35f + 0.65f * ((sin(seconds * 1.2f + p.shade * 6.28f) + 1f) / 2f)
+                    val radius = (1.6f + p.size * 2.2f).dp.toPx()
+
+                    drawCircle(
+                        brush = Brush.radialGradient(
+                            colors = listOf(
+                                Color(0xFFEAFF9C).copy(alpha = 0.9f * glow),
+                                Color(0xFFB6FF5C).copy(alpha = 0.35f * glow),
+                                Color.Transparent
+                            ),
+                            center = Offset(x, y),
+                            radius = radius * 2.2f
+                        ),
+                        radius = radius * 2.2f,
+                        center = Offset(x, y)
+                    )
+                    drawCircle(
+                        color = Color(0xFFF6FFD0).copy(alpha = glow),
+                        radius = radius * 0.45f,
+                        center = Offset(x, y)
+                    )
                 }
 
                 else -> Unit
