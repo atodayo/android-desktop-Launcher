@@ -45,4 +45,8 @@
     <string name="season_summer">Summer</string>
     <string name="season_autumn">Autumn</string>
     <string name="season_winter">Winter</string>
+    <string name="liquid_opt_title">Liquid glass optimization</string>
+    <string name="opt_on">On (recommended)</string>
+    <string name="opt_off">Off (may lag)</string>
+    <string name="liquid_opt_warning">Warning: turning this off keeps the full Liquid Glass effect and moving background, but may cause lag depending on your device.</string>
 </resources>
