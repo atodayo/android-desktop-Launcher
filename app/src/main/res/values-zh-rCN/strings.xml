@@ -43,4 +43,8 @@
     <string name="season_summer">夏</string>
     <string name="season_autumn">秋</string>
     <string name="season_winter">冬</string>
+    <string name="liquid_opt_title">液态玻璃优化</string>
+    <string name="opt_on">开启（推荐）</string>
+    <string name="opt_off">关闭（可能卡顿）</string>
+    <string name="liquid_opt_warning">警告：关闭后将保留完整的液态玻璃效果和动态背景，但根据设备性能可能会出现卡顿。</string>
 </resources>
