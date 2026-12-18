@@ -68,6 +68,7 @@ object GlassDiag {
 val LocalGlassStyle = compositionLocalOf { GlassStyle.Frosted }
 val LocalBackdrop = compositionLocalOf<Backdrop?> { null }
 val LocalRootSize = compositionLocalOf { IntSize.Zero }
+val LocalLiquidOptimized = compositionLocalOf { true }
 
 /** 背景そのものを描く(ホーム画面・ロック画面・ガラスの後ろで、おなじものを使うよ) */
 @Composable
