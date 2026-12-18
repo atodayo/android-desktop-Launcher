@@ -43,4 +43,8 @@
     <string name="season_summer">夏</string>
     <string name="season_autumn">秋</string>
     <string name="season_winter">冬</string>
+    <string name="liquid_opt_title">リキッドガラス最適化</string>
+    <string name="opt_on">あり（推奨）</string>
+    <string name="opt_off">なし（ラグの可能性）</string>
+    <string name="liquid_opt_warning">警告：なしにするとLiquid Glassのエフェクトと動く背景をそのまま維持しますが、端末によってはラグが発生する場合があります。</string>
 </resources>
