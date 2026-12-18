@@ -330,3 +330,109 @@ fun QuantumApp(tick: Int) {
                         onBell = { toggleDnd() },
                         onPower = { mode = Mode.Power }
                     )
+                    BoxWithConstraints(Modifier.fillMaxSize()) {
+                        Box(
+                            Modifier
+                                .align(Alignment.BottomCenter)
+                                .navigationBarsPadding()
+                                .padding(bottom = 14.dp)
+                        ) {
+                            Taskbar(
+                                dock = shownDock,
+                                maxW = this@BoxWithConstraints.maxWidth - 24.dp,
+                                onSearch = { mode = Mode.Search },
+                                onRemove = { toggleDock(it) },
+                                onMove = { a, b ->
+                                    val ia = dock.indexOf(a)
+                                    val ib = dock.indexOf(b)
+                                    if (ia >= 0 && ib >= 0) {
+                                        dock = dock.toMutableList().also { it.add(ib, it.removeAt(ia)) }
+                                    }
+                                },
+                                onCommit = { store.saveDock(dock) }
+                            )
+                        }
+                    }
+
+                    // 検索: 下からふわっと
+                    AnimatedVisibility(
+                        visible = mode == Mode.Search,
+                        enter = fadeIn(tween(200)) + slideInVertically(tween(260)) { it / 10 },
+                        exit = fadeOut(tween(160)) + slideOutVertically(tween(200)) { it / 10 }
+                    ) {
+                        SearchScreen(
+                            apps = apps, dock = shownDock,
+                            onClose = { mode = Mode.Home },
+                            onToggle = { toggleDock(it) }
+                        )
+                    }
+
+                    // クイック設定: 右上からぽんっと
+                    AnimatedVisibility(
+                        visible = mode == Mode.Panel,
+                        enter = fadeIn(tween(160)) +
+                            scaleIn(tween(240), initialScale = 0.9f, transformOrigin = TransformOrigin(1f, 0f)),
+                        exit = fadeOut(tween(120)) +
+                            scaleOut(tween(160), targetScale = 0.9f, transformOrigin = TransformOrigin(1f, 0f))
+                    ) {
+                        QuickPanel(
+                            battery = battery,
+                            onDismiss = { mode = Mode.Home },
+                            onOpenSettings = { mode = Mode.Settings }
+                        )
+                    }
+
+                    // 設定: 右からすっと
+                    AnimatedVisibility(
+                        visible = mode == Mode.Settings,
+                        enter = fadeIn(tween(200)) + slideInHorizontally(tween(260)) { it / 8 },
+                        exit = fadeOut(tween(160)) + slideOutHorizontally(tween(200)) { it / 8 }
+                    ) {
+                        SettingsScreen(
+                            currentLang = lang,
+                            onLang = { changeLang(it) },
+                            glass = glass,
+                            onGlass = { changeGlass(it) },
+                            liquidOpt = liquidOpt,
+                            onLiquidOpt = {
+                                liquidOpt = it
+                                store.setLiquidOptimized(it)
+                            },
+                            bgMode = bgMode,
+                            onBgMode = { changeBg(it) },
+                            onPickImage = { picker.launch(arrayOf("image/*")) },
+                            onPickVideo = { videoPicker.launch(arrayOf("video/*")) },
+                            particlesOn = particlesOn,
+                            onParticlesOn = {
+                                particlesOn = it
+                                store.setParticlesOn(it)
+                            },
+                            season = season,
+                            onSeason = {
+                                season = it
+                                store.setSeason(it.tag)
+                            },
+                            onClose = { mode = Mode.Home }
+                        )
+                    }
+
+                    // 電源メニュー: まん中からふわっと
+                    AnimatedVisibility(
+                        visible = mode == Mode.Power,
+                        enter = fadeIn(tween(200)) + scaleIn(tween(240), initialScale = 0.92f),
+                        exit = fadeOut(tween(140)) + scaleOut(tween(180), targetScale = 0.92f)
+                    ) {
+                        PowerMenu(
+                            time = "$hh:$mm",
+                            onDismiss = { mode = Mode.Home },
+                            onSleep = { mode = Mode.Sleep },
+                            onRestart = { mode = Mode.Restart },
+                            onOff = { (ctx as? Activity)?.finishAffinity() }
+                        )
+                    }
+                }
+            }
+        }
+    }
+    }
+}
