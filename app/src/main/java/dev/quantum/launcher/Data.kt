@@ -49,6 +49,10 @@ class Store(ctx: Context) {
     fun season(): String = sp.getString("season", Season.SPRING.tag) ?: Season.SPRING.tag
     fun setSeason(tag: String) { sp.edit().putString("season", tag).apply() }
 
+    // Liquid Glass最適化（デフォルトあり）
+    fun liquidOptimized(): Boolean = sp.getBoolean("liquid_opt", true)
+    fun setLiquidOptimized(on: Boolean) { sp.edit().putBoolean("liquid_opt", on).apply() }
+
     fun hasPw(): Boolean = sp.contains("pw")
     fun setPw(p: String) { sp.edit().putString("pw", hash(p)).apply() }
     fun checkPw(p: String): Boolean = sp.getString("pw", null) == hash(p)
