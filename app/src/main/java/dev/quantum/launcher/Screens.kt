@@ -355,6 +355,7 @@ fun Taskbar(
     dock: List<String>,
     maxW: Dp,
     onSearch: () -> Unit,
+    onOpenSettings: () -> Unit,
     onRemove: (String) -> Unit,
     onMove: (String, String) -> Unit,
     onCommit: () -> Unit
@@ -400,8 +401,26 @@ fun Taskbar(
             .padding(horizontal = 5.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        val searchLift by animateFloatAsState(
+        // 左端: Atlas Settings (アプリのアイコン)
+        val settingsLift by animateFloatAsState(
             targetValue = liftFor(pad + pitch / 2f),
+            animationSpec = spring(dampingRatio = 0.55f, stiffness = 400f),
+            label = "settingsLift"
+        )
+        Box(
+            Modifier
+                .bounceClickable(onOpenSettings)
+                .size(44.dp)
+                .graphicsLayer { translationY = -settingsLift * density }
+                .clip(RoundedCornerShape(14.dp)),
+            contentAlignment = Alignment.Center
+        ) {
+            AppLogo(Modifier.size(24.dp))
+        }
+
+        // 虫眼鏡
+        val searchLift by animateFloatAsState(
+            targetValue = liftFor(pad + pitch + pitch / 2f),
             animationSpec = spring(dampingRatio = 0.55f, stiffness = 400f),
             label = "searchLift"
         )
@@ -426,7 +445,7 @@ fun Taskbar(
         }
         dock.forEachIndexed { i, pkg ->
             key(pkg) {
-                val cx = pad + pitch + (if (dock.isNotEmpty()) sepW else 0f) + i * pitch + pitch / 2f
+                val cx = pad + pitch * 2 + (if (dock.isNotEmpty()) sepW else 0f) + i * pitch + pitch / 2f
                 DockApp(
                     pkg = pkg,
                     liftTarget = liftFor(cx),
