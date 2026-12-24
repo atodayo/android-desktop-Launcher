@@ -341,6 +341,7 @@ fun QuantumApp(tick: Int) {
                                 dock = shownDock,
                                 maxW = this@BoxWithConstraints.maxWidth - 24.dp,
                                 onSearch = { mode = Mode.Search },
+                                onOpenSettings = { mode = Mode.Settings },
                                 onRemove = { toggleDock(it) },
                                 onMove = { a, b ->
                                     val ia = dock.indexOf(a)
@@ -377,8 +378,7 @@ fun QuantumApp(tick: Int) {
                     ) {
                         QuickPanel(
                             battery = battery,
-                            onDismiss = { mode = Mode.Home },
-                            onOpenSettings = { mode = Mode.Settings }
+                            onDismiss = { mode = Mode.Home }
                         )
                     }
 
