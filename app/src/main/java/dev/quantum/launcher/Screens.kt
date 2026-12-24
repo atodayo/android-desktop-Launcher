@@ -7,6 +7,7 @@ import android.content.Intent
 import android.media.AudioManager
 import android.os.Build
 import android.provider.Settings
+import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
 import androidx.compose.foundation.Canvas
@@ -485,7 +486,7 @@ fun AppGridCell(
     onClick: () -> Unit,
     onLongClick: () -> Unit
 ) {
-    val shape = RoundedCornerShape(14.dp)
+    val shape = RoundedCornerShape(12.dp)
     Column(
         Modifier
             .clip(shape)
@@ -496,15 +497,15 @@ fun AppGridCell(
                 shape = shape
             )
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(vertical = 10.dp, horizontal = 4.dp),
+            .padding(vertical = 8.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        AppIcon(app.pkg, 46.dp)
-        Spacer(Modifier.height(6.dp))
+        AppIcon(app.pkg, 40.dp)
+        Spacer(Modifier.height(5.dp))
         Text(
             app.label,
             color = Color.White,
-            fontSize = 11.sp,
+            fontSize = 10.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center
@@ -541,35 +542,35 @@ fun SearchScreen(
         GlassBox(
             Modifier
                 .padding(horizontal = 24.dp)
-                .fillMaxWidth()
-                .widthIn(max = 620.dp)
-                .height(560.dp)
+                .widthIn(max = 480.dp)
+                .fillMaxWidth(0.86f)
+                .height(480.dp)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
             RoundedCornerShape(22.dp),
             offFill = Color(0xF0161520),
             extraDim = Color(0x44000000)
         ) {
-            Column(Modifier.fillMaxSize().padding(16.dp)) {
+            Column(Modifier.fillMaxSize().padding(14.dp)) {
                 // 検索バー
                 TextField(
                     value = q,
                     onValueChange = { q = it },
                     singleLine = true,
                     placeholder = { Text(stringResource(R.string.search_placeholder)) },
-                    leadingIcon = { QIcon(Icons.Filled.Search, 20.dp) },
+                    leadingIcon = { QIcon(Icons.Filled.Search, 18.dp) },
                     shape = RoundedCornerShape(50),
                     colors = fieldColors(),
                     modifier = Modifier.fillMaxWidth().focusRequester(fr)
                 )
 
-                Spacer(Modifier.height(14.dp))
+                Spacer(Modifier.height(10.dp))
 
                 // グリッド
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(5),
                     modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(6.dp),
-                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                    horizontalArrangement = Arrangement.spacedBy(4.dp),
+                    verticalArrangement = Arrangement.spacedBy(4.dp)
                 ) {
                     items(list, key = { it.pkg }) { app ->
                         Box {
@@ -609,7 +610,7 @@ fun SearchScreen(
                     }
                 }
 
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(8.dp))
 
                 // フッター
                 Row(
@@ -620,23 +621,26 @@ fun SearchScreen(
                     Row(verticalAlignment = Alignment.CenterVertically) {
                         Box(
                             Modifier
-                                .size(26.dp)
+                                .size(24.dp)
                                 .clip(CircleShape)
                                 .background(Brush.linearGradient(listOf(QBlue, QViolet))),
                             contentAlignment = Alignment.Center
                         ) {
-                            Text("A", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                            Text("A", color = Color.White, fontSize = 11.sp, fontWeight = FontWeight.Bold)
                         }
-                        Spacer(Modifier.width(8.dp))
-                        Text("Atlas", color = Color.White, fontSize = 12.sp)
+                        Spacer(Modifier.width(7.dp))
+                        Text("Atlas", color = Color.White, fontSize = 11.sp)
                     }
                     Text(
                         stringResource(R.string.search_hint),
                         color = Color(0x88FFFFFF),
-                        fontSize = 10.sp
+                        fontSize = 9.sp,
+                        maxLines = 1
                     )
                     Row(verticalAlignment = Alignment.CenterVertically) {
-                        IconButton(onClick = onOpenSettings) {
+                        IconButton(onClick = {
+                            Toast.makeText(ctx, "Coming soon", Toast.LENGTH_SHORT).show()
+                        }) {
                             QIcon(Icons.Filled.SettingsIcon, 18.dp)
                         }
                         IconButton(onClick = onOpenPower) {
