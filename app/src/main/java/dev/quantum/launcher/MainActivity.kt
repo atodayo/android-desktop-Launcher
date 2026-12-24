@@ -286,7 +286,6 @@ fun QuantumApp(tick: Int) {
         store.setGlass(g.tag)
     }
 
-    // アンインストール済みのアプリはバーに出さない
     val shownDock = if (apps.isEmpty()) dock else dock.filter { p -> apps.any { it.pkg == p } }
 
     CompositionLocalProvider(
@@ -364,7 +363,9 @@ fun QuantumApp(tick: Int) {
                         SearchScreen(
                             apps = apps, dock = shownDock,
                             onClose = { mode = Mode.Home },
-                            onToggle = { toggleDock(it) }
+                            onToggle = { toggleDock(it) },
+                            onOpenSettings = { mode = Mode.Settings },
+                            onOpenPower = { mode = Mode.Power }
                         )
                     }
 
