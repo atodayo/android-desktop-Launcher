@@ -13,6 +13,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
 import androidx.compose.foundation.horizontalScroll
@@ -33,8 +34,9 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
-import androidx.compose.foundation.lazy.LazyColumn
-import androidx.compose.foundation.lazy.items
+import androidx.compose.foundation.lazy.grid.GridCells
+import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
+import androidx.compose.foundation.lazy.grid.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -45,6 +47,7 @@ import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.BatteryFull
 import androidx.compose.material.icons.filled.Bedtime
 import androidx.compose.material.icons.filled.Bluetooth
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Lock
 import androidx.compose.material.icons.filled.Notifications
 import androidx.compose.material.icons.filled.NotificationsOff
@@ -98,6 +101,7 @@ import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
 import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -215,13 +219,11 @@ fun TopBar(
             horizontalArrangement = Arrangement.spacedBy(4.dp),
             verticalAlignment = Alignment.CenterVertically
         ) {
-            // Wi-Fi / Bluetooth / 音量 は1つのグループボタン
             Pill(onClick = onGroup) {
                 QIcon(Icons.Filled.Wifi, 13.dp)
                 QIcon(Icons.Filled.Bluetooth, 13.dp)
                 QIcon(Icons.Filled.VolumeUp, 13.dp)
             }
-            // 電池・時間・月日(押しても反応なし)
             Pill {
                 QIcon(Icons.Filled.BatteryFull, 13.dp)
                 Text("$battery%", color = Color.White, fontSize = 10.sp, maxLines = 1)
@@ -240,7 +242,6 @@ fun TopBar(
 
 // ---------- タスクバー ----------
 
-/** アイコン1つぶんの横はば(アイコン34dp + 左右の余白5dpずつ) */
 private val DOCK_PITCH = 44.dp
 
 @Composable
@@ -261,7 +262,6 @@ fun DockApp(
     var moved by remember { mutableStateOf(false) }
     var suppress by remember { mutableStateOf(false) }
 
-    // アプリを足したとき、ぽんっと出て、消すとき、ぷしゅっと縮む
     var entered by remember { mutableStateOf(false) }
     var removing by remember { mutableStateOf(false) }
     LaunchedEffect(Unit) { entered = true }
@@ -271,7 +271,6 @@ fun DockApp(
         label = "dockAppear"
     )
 
-    // 指(マウス)の近くのアイコンが、ふわっと上がる。つかんだアイコンは、もっと上がって少し大きくなる
     val lift by animateFloatAsState(
         targetValue = if (dragging) 10f else liftTarget,
         animationSpec = spring(dampingRatio = 0.55f, stiffness = 400f),
@@ -370,7 +369,6 @@ fun Taskbar(
     var dragOffset by remember { mutableFloatStateOf(0f) }
     val currentDock by rememberUpdatedState(dock)
 
-    // 指(マウス)のいちばん近くが一番たかく、はなれるほどひくくなる
     fun liftFor(centerX: Float): Float {
         val p = pointerX ?: return 0f
         val d = kotlin.math.abs(p - centerX) / pitch
@@ -401,7 +399,6 @@ fun Taskbar(
             .padding(horizontal = 5.dp, vertical = 9.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        // 左端: Atlas Settings (アプリのアイコン)
         val settingsLift by animateFloatAsState(
             targetValue = liftFor(pad + pitch / 2f),
             animationSpec = spring(dampingRatio = 0.55f, stiffness = 400f),
@@ -418,7 +415,6 @@ fun Taskbar(
             AppLogo(Modifier.size(24.dp))
         }
 
-        // 虫眼鏡
         val searchLift by animateFloatAsState(
             targetValue = liftFor(pad + pitch + pitch / 2f),
             animationSpec = spring(dampingRatio = 0.55f, stiffness = 400f),
@@ -480,31 +476,39 @@ fun Taskbar(
     }
 }
 
-// ---------- 検索 ----------
+// ---------- 検索（中央ウィンドウ＋グリッド） ----------
 
 @Composable
-fun AppRow(app: AppItem, inDock: Boolean, onLaunch: () -> Unit, onToggle: () -> Unit) {
-    var menu by remember { mutableStateOf(false) }
-    Box {
-        Row(
-            Modifier
-                .fillMaxWidth()
-                .clip(RoundedCornerShape(12.dp))
-                .combinedClickable(onClick = onLaunch, onLongClick = { menu = true })
-                .padding(horizontal = 6.dp, vertical = 8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            AppIcon(app.pkg, 40.dp)
-            Spacer(Modifier.width(14.dp))
-            Text(app.label, color = Color.White, fontSize = 15.sp, maxLines = 1, modifier = Modifier.weight(1f))
-            if (inDock) Text(stringResource(R.string.dock_label), color = QViolet, fontSize = 11.sp)
-        }
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(if (inDock) R.string.remove_from_dock else R.string.add_to_dock)) },
-                onClick = { menu = false; onToggle() }
+fun AppGridCell(
+    app: AppItem,
+    selected: Boolean,
+    onClick: () -> Unit,
+    onLongClick: () -> Unit
+) {
+    val shape = RoundedCornerShape(14.dp)
+    Column(
+        Modifier
+            .clip(shape)
+            .background(if (selected) Color(0x22FFFFFF) else Color.Transparent)
+            .border(
+                width = if (selected) 1.dp else 0.dp,
+                color = if (selected) Color(0x66FFFFFF) else Color.Transparent,
+                shape = shape
             )
-        }
+            .combinedClickable(onClick = onClick, onLongClick = onLongClick)
+            .padding(vertical = 10.dp, horizontal = 4.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
+        AppIcon(app.pkg, 46.dp)
+        Spacer(Modifier.height(6.dp))
+        Text(
+            app.label,
+            color = Color.White,
+            fontSize = 11.sp,
+            maxLines = 1,
+            overflow = TextOverflow.Ellipsis,
+            textAlign = TextAlign.Center
+        )
     }
 }
 
@@ -513,58 +517,134 @@ fun SearchScreen(
     apps: List<AppItem>,
     dock: List<String>,
     onClose: () -> Unit,
-    onToggle: (String) -> Unit
+    onToggle: (String) -> Unit,
+    onOpenSettings: () -> Unit,
+    onOpenPower: () -> Unit
 ) {
     val ctx = LocalContext.current
     var q by remember { mutableStateOf("") }
+    var menuFor by remember { mutableStateOf<String?>(null) }
     val fr = remember { FocusRequester() }
     LaunchedEffect(Unit) { fr.requestFocus() }
     BackHandler(onBack = onClose)
     val list = remember(apps, q) {
         if (q.isBlank()) apps else apps.filter { it.label.contains(q.trim(), ignoreCase = true) }
     }
-    GlassBox(
-        Modifier.fillMaxSize(),
-        RectangleShape,
-        offFill = Color(0xF2090912),
-        extraDim = Color(0x66000000)
-    ) {
-    Column(
+
+    Box(
         Modifier
             .fillMaxSize()
-            .statusBarsPadding()
-            .imePadding()
-            .padding(horizontal = 14.dp, vertical = 10.dp)
+            .background(Color(0x66000000))
+            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose),
+        contentAlignment = Alignment.Center
     ) {
-        Row(verticalAlignment = Alignment.CenterVertically) {
-            TextField(
-                value = q,
-                onValueChange = { q = it },
-                singleLine = true,
-                placeholder = { Text(stringResource(R.string.search_placeholder)) },
-                leadingIcon = { QIcon(Icons.Filled.Search, 20.dp) },
-                shape = RoundedCornerShape(50),
-                colors = fieldColors(),
-                modifier = Modifier.weight(1f).focusRequester(fr)
-            )
-            TextButton(onClick = onClose) { Text(stringResource(R.string.close), color = Color.White) }
-        }
-        Text(
-            stringResource(R.string.search_hint),
-            color = Color(0x99FFFFFF),
-            fontSize = 11.sp,
-            modifier = Modifier.padding(vertical = 8.dp, horizontal = 6.dp)
-        )
-        LazyColumn(Modifier.fillMaxSize()) {
-            items(list, key = { it.pkg }) { app ->
-                AppRow(
-                    app = app,
-                    inDock = app.pkg in dock,
-                    onLaunch = { launchApp(ctx, app.pkg); onClose() },
-                    onToggle = { onToggle(app.pkg) }
+        GlassBox(
+            Modifier
+                .padding(horizontal = 24.dp)
+                .fillMaxWidth()
+                .widthIn(max = 620.dp)
+                .height(560.dp)
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
+            RoundedCornerShape(22.dp),
+            offFill = Color(0xF0161520),
+            extraDim = Color(0x44000000)
+        ) {
+            Column(Modifier.fillMaxSize().padding(16.dp)) {
+                // 検索バー
+                TextField(
+                    value = q,
+                    onValueChange = { q = it },
+                    singleLine = true,
+                    placeholder = { Text(stringResource(R.string.search_placeholder)) },
+                    leadingIcon = { QIcon(Icons.Filled.Search, 20.dp) },
+                    shape = RoundedCornerShape(50),
+                    colors = fieldColors(),
+                    modifier = Modifier.fillMaxWidth().focusRequester(fr)
                 )
+
+                Spacer(Modifier.height(14.dp))
+
+                // グリッド
+                LazyVerticalGrid(
+                    columns = GridCells.Fixed(5),
+                    modifier = Modifier.weight(1f),
+                    horizontalArrangement = Arrangement.spacedBy(6.dp),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    items(list, key = { it.pkg }) { app ->
+                        Box {
+                            AppGridCell(
+                                app = app,
+                                selected = menuFor == app.pkg,
+                                onClick = {
+                                    if (menuFor == null) {
+                                        launchApp(ctx, app.pkg)
+                                        onClose()
+                                    } else {
+                                        menuFor = null
+                                    }
+                                },
+                                onLongClick = { menuFor = app.pkg }
+                            )
+                            DropdownMenu(
+                                expanded = menuFor == app.pkg,
+                                onDismissRequest = { menuFor = null }
+                            ) {
+                                DropdownMenuItem(
+                                    text = {
+                                        Text(
+                                            stringResource(
+                                                if (app.pkg in dock) R.string.remove_from_dock
+                                                else R.string.add_to_dock
+                                            )
+                                        )
+                                    },
+                                    onClick = {
+                                        menuFor = null
+                                        onToggle(app.pkg)
+                                    }
+                                )
+                            }
+                        }
+                    }
+                }
+
+                Spacer(Modifier.height(10.dp))
+
+                // フッター
+                Row(
+                    Modifier.fillMaxWidth(),
+                    verticalAlignment = Alignment.CenterVertically,
+                    horizontalArrangement = Arrangement.SpaceBetween
+                ) {
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Box(
+                            Modifier
+                                .size(26.dp)
+                                .clip(CircleShape)
+                                .background(Brush.linearGradient(listOf(QBlue, QViolet))),
+                            contentAlignment = Alignment.Center
+                        ) {
+                            Text("A", color = Color.White, fontSize = 12.sp, fontWeight = FontWeight.Bold)
+                        }
+                        Spacer(Modifier.width(8.dp))
+                        Text("Atlas", color = Color.White, fontSize = 12.sp)
+                    }
+                    Text(
+                        stringResource(R.string.search_hint),
+                        color = Color(0x88FFFFFF),
+                        fontSize = 10.sp
+                    )
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        IconButton(onClick = onOpenSettings) {
+                            QIcon(Icons.Filled.SettingsIcon, 18.dp)
+                        }
+                        IconButton(onClick = onOpenPower) {
+                            QIcon(Icons.Filled.PowerSettingsNew, 18.dp)
+                        }
+                    }
+                }
             }
         }
-    }
     }
 }
