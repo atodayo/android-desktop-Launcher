@@ -151,6 +151,8 @@ fun SettingsScreen(
     onSysWidgetOn: (Boolean) -> Unit,
     clockColor: Color,
     onClockColor: (Color) -> Unit,
+    clockPos: String,
+    onClockPos: (String) -> Unit,
     initialTab: SettingsTab,
     onTabChanged: (SettingsTab) -> Unit,
     onMinimize: () -> Unit,
@@ -282,6 +284,12 @@ fun SettingsScreen(
                                         onPick = onClockColor,
                                         modifier = Modifier.padding(horizontal = 8.dp)
                                     )
+
+                                    Spacer(Modifier.height(16.dp))
+                                    SectionTitle(stringResource(R.string.clock_pos_title))
+                                    OptionRow(stringResource(R.string.pos_top), clockPos == "top") { onClockPos("top") }
+                                    OptionRow(stringResource(R.string.pos_center), clockPos == "center") { onClockPos("center") }
+                                    OptionRow(stringResource(R.string.pos_bottom), clockPos == "bottom") { onClockPos("bottom") }
                                 }
 
                                 SettingsTab.VIDEO -> {
