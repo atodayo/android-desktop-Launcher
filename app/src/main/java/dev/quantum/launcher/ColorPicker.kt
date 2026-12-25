@@ -40,14 +40,14 @@ import kotlin.math.hypot
 import kotlin.math.sin
 
 private val PRESET_COLORS = listOf(
-    Color(0xFFF4A6B8), // pink (default)
-    Color(0xFFFFFFFF), // white
-    Color(0xFF4FC3F7), // blue
-    Color(0xFFB388FF), // violet
-    Color(0xFF80CBC4), // teal
-    Color(0xFFFFB74D), // orange
-    Color(0xFFAED581), // green
-    Color(0xFFE57373), // red
+    Color(0xFFF4A6B8),
+    Color(0xFFFFFFFF),
+    Color(0xFF4FC3F7),
+    Color(0xFFB388FF),
+    Color(0xFF80CBC4),
+    Color(0xFFFFB74D),
+    Color(0xFFAED581),
+    Color(0xFFE57373),
 )
 
 private fun hsvToColor(h: Float, s: Float, v: Float): Color {
@@ -98,31 +98,22 @@ fun MiniColorPicker(
     }
 
     Column(modifier) {
-        // カラーホイール
+        // 色相リングのみ（真ん中なし）
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(190.dp),
+                .height(150.dp),
             contentAlignment = Alignment.Center
         ) {
             Canvas(
                 Modifier
-                    .size(170.dp)
+                    .size(140.dp)
                     .pointerInput(Unit) {
                         detectTapGestures { pos ->
                             val c = Offset(size.width / 2f, size.height / 2f)
                             val dx = pos.x - c.x
                             val dy = pos.y - c.y
-                            val r = hypot(dx, dy)
-                            val ringOuter = size.width / 2f
-                            val ringInner = ringOuter * 0.72f
-                            if (r >= ringInner) {
-                                hue = ((atan2(dy, dx) * 180f / Math.PI.toFloat()) + 360f) % 360f
-                            } else {
-                                val maxR = ringInner
-                                val satR = (r / maxR).coerceIn(0f, 1f)
-                                sat = satR
-                            }
+                            hue = ((atan2(dy, dx) * 180f / Math.PI.toFloat()) + 360f) % 360f
                             emit()
                         }
                     }
@@ -132,24 +123,15 @@ fun MiniColorPicker(
                             val c = Offset(size.width / 2f, size.height / 2f)
                             val dx = pos.x - c.x
                             val dy = pos.y - c.y
-                            val r = hypot(dx, dy)
-                            val ringOuter = size.width / 2f
-                            val ringInner = ringOuter * 0.72f
-                            if (r >= ringInner) {
-                                hue = ((atan2(dy, dx) * 180f / Math.PI.toFloat()) + 360f) % 360f
-                            } else {
-                                val maxR = ringInner
-                                sat = (r / maxR).coerceIn(0f, 1f)
-                            }
+                            hue = ((atan2(dy, dx) * 180f / Math.PI.toFloat()) + 360f) % 360f
                             emit()
                         }
                     }
             ) {
                 val radius = size.minDimension / 2f
-                val ringInner = radius * 0.72f
-                val ringWidth = radius - ringInner
+                val ringWidth = radius * 0.28f
+                val midR = radius - ringWidth / 2f
 
-                // 色相リング
                 drawCircle(
                     brush = Brush.sweepGradient(
                         listOf(
@@ -158,54 +140,40 @@ fun MiniColorPicker(
                         ),
                         center = center
                     ),
-                    radius = radius,
-                    center = center
-                )
-                // リングの内側をくり抜く（背景色で塗る）
-                drawCircle(
-                    color = Color(0x00000000),
-                    radius = ringInner,
-                    center = center
-                )
-                // 内側の彩度・明度円
-                drawCircle(
-                    brush = Brush.radialGradient(
-                        listOf(Color.White, hsvToColor(hue, 1f, 1f)),
-                        center = center,
-                        radius = ringInner
-                    ),
-                    radius = ringInner,
-                    center = center
-                )
-                // 内側の明度（上から黒を重ねる）
-                drawCircle(
-                    brush = Brush.verticalGradient(
-                        listOf(Color.Black.copy(alpha = 1f - val_), Color.Transparent),
-                        startY = center.y - ringInner,
-                        endY = center.y + ringInner
-                    ),
-                    radius = ringInner,
-                    center = center
+                    radius = midR,
+                    center = center,
+                    style = Stroke(width = ringWidth)
                 )
 
-                // 色相カーソル（リング上）
+                // 色相カーソル
                 val hueAngle = Math.toRadians(hue.toDouble())
-                val hueCur = Offset(
-                    center.x + (ringInner + ringWidth / 2f) * cos(hueAngle).toFloat(),
-                    center.y + (ringInner + ringWidth / 2f) * sin(hueAngle).toFloat()
+                val cur = Offset(
+                    center.x + midR * cos(hueAngle).toFloat(),
+                    center.y + midR * sin(hueAngle).toFloat()
                 )
-                drawCircle(Color.White, radius = 7.dp.toPx(), center = hueCur)
-                drawCircle(Color.Black.copy(alpha = 0.4f), radius = 7.dp.toPx(), center = hueCur, style = Stroke(1.5.dp.toPx()))
-
-                // 彩度カーソル（内側）
-                val satRadius = ringInner * sat
-                val satCur = Offset(
-                    center.x + satRadius * cos(hueAngle).toFloat(),
-                    center.y + satRadius * sin(hueAngle).toFloat()
-                )
-                drawCircle(Color.White, radius = 5.dp.toPx(), center = satCur)
-                drawCircle(Color.Black.copy(alpha = 0.4f), radius = 5.dp.toPx(), center = satCur, style = Stroke(1.5.dp.toPx()))
+                drawCircle(Color.White, radius = 7.dp.toPx(), center = cur)
+                drawCircle(Color.Black.copy(alpha = 0.4f), radius = 7.dp.toPx(), center = cur, style = Stroke(1.5.dp.toPx()))
             }
+        }
+
+        // 彩度スライダー
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text("彩度", color = Color(0xCCFFFFFF), fontSize = 11.sp)
+            Spacer(Modifier.size(8.dp))
+            Slider(
+                value = sat,
+                onValueChange = {
+                    sat = it
+                    emit()
+                },
+                colors = SliderDefaults.colors(
+                    thumbColor = Color.White,
+                    activeTrackColor = hsvToColor(hue, sat, 1f),
+                    inactiveTrackColor = Color(0x33FFFFFF)
+                ),
+                modifier = Modifier.weight(1f)
+            )
+            Text("${(sat * 100).toInt()}%", color = Color.White, fontSize = 11.sp)
         }
 
         // 明度スライダー
