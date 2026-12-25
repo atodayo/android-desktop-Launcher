@@ -61,7 +61,6 @@ fun langName(tag: String): String = when (tag) {
     else -> stringResource(R.string.lang_system)
 }
 
-/** ロック画面の左下に出す、言語えらびボタン */
 @Composable
 fun LanguagePill(current: String, onSelect: (String) -> Unit, modifier: Modifier = Modifier) {
     var open by remember { mutableStateOf(false) }
@@ -150,6 +149,8 @@ fun SettingsScreen(
     onSeason: (Season) -> Unit,
     sysWidgetOn: Boolean,
     onSysWidgetOn: (Boolean) -> Unit,
+    clockColor: Color,
+    onClockColor: (Color) -> Unit,
     initialTab: SettingsTab,
     onTabChanged: (SettingsTab) -> Unit,
     onMinimize: () -> Unit,
@@ -273,6 +274,14 @@ fun SettingsScreen(
                                     LANGS.forEach { tag ->
                                         OptionRow(langName(tag), tag == currentLang) { onLang(tag) }
                                     }
+
+                                    Spacer(Modifier.height(16.dp))
+                                    SectionTitle(stringResource(R.string.clock_color_title))
+                                    MiniColorPicker(
+                                        initial = clockColor,
+                                        onPick = onClockColor,
+                                        modifier = Modifier.padding(horizontal = 8.dp)
+                                    )
                                 }
 
                                 SettingsTab.VIDEO -> {
