@@ -52,4 +52,13 @@
     <string name="tab_desktop">デスクトップ</string>
     <string name="sys_widget_title">システム情報ウィジェット</string>
     <string name="clock_color_title">ロック画面の時計の色</string>
+    <string name="clock_size_title">時計のサイズ</string>
+    <string name="size_small">小</string>
+    <string name="size_medium">中</string>
+    <string name="size_large">大</string>
+    <string name="clock_rot_title">時計の回転</string>
+    <string name="lock_show_title">ロック画面に表示</string>
+    <string name="show_clock">時計</string>
+    <string name="show_widget">システムウィジェット</string>
+    <string name="show_login">ログイン</string>
 </resources>
