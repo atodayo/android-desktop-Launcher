@@ -32,6 +32,7 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.atan2
@@ -98,7 +99,6 @@ fun MiniColorPicker(
     }
 
     Column(modifier) {
-        // 色相リングのみ（真ん中なし）
         Box(
             Modifier
                 .fillMaxWidth()
@@ -145,7 +145,6 @@ fun MiniColorPicker(
                     style = Stroke(width = ringWidth)
                 )
 
-                // 色相カーソル
                 val hueAngle = Math.toRadians(hue.toDouble())
                 val cur = Offset(
                     center.x + midR * cos(hueAngle).toFloat(),
@@ -156,9 +155,8 @@ fun MiniColorPicker(
             }
         }
 
-        // 彩度スライダー
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("彩度", color = Color(0xCCFFFFFF), fontSize = 11.sp)
+            Text(stringResource(R.string.saturation), color = Color(0xCCFFFFFF), fontSize = 11.sp)
             Spacer(Modifier.size(8.dp))
             Slider(
                 value = sat,
@@ -176,9 +174,8 @@ fun MiniColorPicker(
             Text("${(sat * 100).toInt()}%", color = Color.White, fontSize = 11.sp)
         }
 
-        // 明度スライダー
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Text("明度", color = Color(0xCCFFFFFF), fontSize = 11.sp)
+            Text(stringResource(R.string.brightness), color = Color(0xCCFFFFFF), fontSize = 11.sp)
             Spacer(Modifier.size(8.dp))
             Slider(
                 value = val_,
@@ -196,7 +193,6 @@ fun MiniColorPicker(
             Text("${(val_ * 100).toInt()}%", color = Color.White, fontSize = 11.sp)
         }
 
-        // プリセット
         Row(
             Modifier.fillMaxWidth().padding(top = 8.dp),
             horizontalArrangement = Arrangement.spacedBy(8.dp)
