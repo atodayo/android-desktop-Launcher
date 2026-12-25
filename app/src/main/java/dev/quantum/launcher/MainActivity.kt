@@ -98,7 +98,6 @@ class MainActivity : ComponentActivity() {
         if (hasFocus) hideStatusBar()
     }
 
-    /** 端末の時計・電池・通知のアイコン(ステータスバー)をかくす。上からスワイプすると、ちょっとだけ出るよ */
     private fun hideStatusBar() {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -110,7 +109,6 @@ enum class Mode { Home, Search, Panel, Power, Sleep, Restart, Lock, Settings }
 
 private const val MAX_DOCK = 12
 
-/** どの画面か: 0=ロック 1=スリープ 2=再起動 3=ホーム(パネルやメニューもふくむ) */
 private fun screenOf(m: Mode): Int = when (m) {
     Mode.Lock -> 0
     Mode.Sleep -> 1
@@ -164,6 +162,7 @@ fun QuantumApp(tick: Int) {
     var particlesOn by remember { mutableStateOf(store.particlesOn()) }
     var season by remember { mutableStateOf(Season.fromTag(store.season())) }
     var rootSize by remember { mutableStateOf(IntSize.Zero) }
+    var lastSettingsTab by remember { mutableStateOf(SettingsTab.GENERAL) }
     val clock = rememberCosmicClock()
 
     var bgMode by remember { mutableStateOf(getBgMode(ctx)) }
@@ -356,7 +355,6 @@ fun QuantumApp(tick: Int) {
                         }
                     }
 
-                    // 検索: 下からふわっと
                     AnimatedVisibility(
                         visible = mode == Mode.Search,
                         enter = fadeIn(tween(200)) + slideInVertically(tween(260)) { it / 10 },
@@ -371,7 +369,6 @@ fun QuantumApp(tick: Int) {
                         )
                     }
 
-                    // クイック設定: 右上からぽんっと
                     AnimatedVisibility(
                         visible = mode == Mode.Panel,
                         enter = fadeIn(tween(160)) +
@@ -385,7 +382,6 @@ fun QuantumApp(tick: Int) {
                         )
                     }
 
-                    // 設定: 右からすっと
                     AnimatedVisibility(
                         visible = mode == Mode.Settings,
                         enter = fadeIn(tween(200)) + slideInHorizontally(tween(260)) { it / 8 },
@@ -415,11 +411,16 @@ fun QuantumApp(tick: Int) {
                                 season = it
                                 store.setSeason(it.tag)
                             },
-                            onClose = { mode = Mode.Home }
+                            initialTab = lastSettingsTab,
+                            onTabChanged = { lastSettingsTab = it },
+                            onMinimize = { mode = Mode.Home },
+                            onClose = {
+                                lastSettingsTab = SettingsTab.GENERAL
+                                mode = Mode.Home
+                            }
                         )
                     }
 
-                    // 電源メニュー: まん中からふわっと
                     AnimatedVisibility(
                         visible = mode == Mode.Power,
                         enter = fadeIn(tween(200)) + scaleIn(tween(240), initialScale = 0.92f),
