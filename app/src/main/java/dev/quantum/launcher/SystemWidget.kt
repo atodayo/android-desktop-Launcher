@@ -111,22 +111,25 @@ fun SystemWidget(modifier: Modifier = Modifier) {
     }
 
     Row(
-        modifier
-            .background(Color(0x55FFFFFF), RoundedCornerShape(14.dp))
-            .padding(horizontal = 14.dp, vertical = 10.dp),
-        horizontalArrangement = Arrangement.spacedBy(14.dp),
+        modifier,
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        StatItem("CPU", info.cpu?.let { "$it%" } ?: "--")
-        StatItem("MEM", "${info.memUsedPct}%")
-        StatItem("DISK", "${info.storageUsedPct}%")
-        StatItem("BAT", "${info.battery}%", "${"%.1f".format(info.batteryTemp)}°C")
+        StatCard("CPU", info.cpu?.let { "$it%" } ?: "--")
+        StatCard("MEM", "${info.memUsedPct}%")
+        StatCard("DISK", "${info.storageUsedPct}%")
+        StatCard("BAT", "${info.battery}%", "${"%.1f".format(info.batteryTemp)}°C")
     }
 }
 
 @Composable
-private fun StatItem(label: String, value: String, sub: String? = null) {
-    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+private fun StatCard(label: String, value: String, sub: String? = null) {
+    Column(
+        Modifier
+            .background(Color(0x55FFFFFF), RoundedCornerShape(12.dp))
+            .padding(horizontal = 12.dp, vertical = 8.dp),
+        horizontalAlignment = Alignment.CenterHorizontally
+    ) {
         Text(label, color = Color(0xAAFFFFFF), fontSize = 9.sp)
         Text(value, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         if (sub != null) {
