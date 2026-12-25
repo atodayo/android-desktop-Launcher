@@ -342,20 +342,23 @@ fun QuantumApp(tick: Int) {
                     clockColor = clockColor,
                     sysColor = sysColor,
                     loginColor = loginColor,
+                    onClockColor = { clockColor = it; store.setClockColor(it.toArgb()) },
+                    onSysColor = { sysColor = it; store.setSysColor(it.toArgb()) },
+                    onLoginColor = { loginColor = it; store.setLoginColor(it.toArgb()) },
                     clockX = clockX,
                     clockY = clockY,
                     sysX = sysX,
                     sysY = sysY,
                     loginX = loginX,
                     loginY = loginY,
+                    onClockXY = { x, y -> clockX = x; clockY = y; store.setClockX(x); store.setClockY(y) },
+                    onSysXY = { x, y -> sysX = x; sysY = y; store.setSysX(x); store.setSysY(y) },
+                    onLoginXY = { x, y -> loginX = x; loginY = y; store.setLoginX(x); store.setLoginY(y) },
                     clockSize = clockSize,
                     clockRot = clockRot,
                     showClock = showClock,
                     showWidget = showWidget,
-                    showLogin = showLogin,
-                    onClockXY = { x, y -> clockX = x; clockY = y; store.setClockX(x); store.setClockY(y) },
-                    onSysXY = { x, y -> sysX = x; sysY = y; store.setSysX(x); store.setSysY(y) },
-                    onLoginXY = { x, y -> loginX = x; loginY = y; store.setLoginX(x); store.setLoginY(y) }
+                    showLogin = showLogin
                 )
                 1 -> SleepScreen(onWake = { mode = Mode.Home })
                 2 -> RestartScreen(onDone = { Session.unlocked = false; mode = Mode.Lock })
