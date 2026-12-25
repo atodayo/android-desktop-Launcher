@@ -165,6 +165,13 @@ fun QuantumApp(tick: Int) {
     var sysWidgetOn by remember { mutableStateOf(store.sysWidgetOn()) }
     var clockColor by remember { mutableStateOf(Color(store.clockColor())) }
     var clockPos by remember { mutableStateOf(store.clockPos()) }
+    var clockSize by remember { mutableStateOf(store.clockSize()) }
+    var clockRot by remember { mutableStateOf(store.clockRot()) }
+    var showClock by remember { mutableStateOf(store.showClock()) }
+    var showWidget by remember { mutableStateOf(store.showWidget()) }
+    var showLogin by remember { mutableStateOf(store.showLogin()) }
+    var clockX by remember { mutableStateOf(store.clockX()) }
+    var clockY by remember { mutableStateOf(store.clockY()) }
     var rootSize by remember { mutableStateOf(IntSize.Zero) }
     var lastSettingsTab by remember { mutableStateOf(SettingsTab.GENERAL) }
     val clock = rememberCosmicClock()
@@ -320,7 +327,20 @@ fun QuantumApp(tick: Int) {
                     season = season,
                     sysWidgetOn = sysWidgetOn,
                     clockColor = clockColor,
-                    clockPos = clockPos
+                    clockPos = clockPos,
+                    clockX = clockX,
+                    clockY = clockY,
+                    clockSize = clockSize,
+                    clockRot = clockRot,
+                    showClock = showClock,
+                    showWidget = showWidget,
+                    showLogin = showLogin,
+                    onClockXY = { x, y ->
+                        clockX = x
+                        clockY = y
+                        store.setClockX(x)
+                        store.setClockY(y)
+                    }
                 )
                 1 -> SleepScreen(onWake = { mode = Mode.Home })
                 2 -> RestartScreen(onDone = { Session.unlocked = false; mode = Mode.Lock })
@@ -432,6 +452,31 @@ fun QuantumApp(tick: Int) {
                             onClockPos = {
                                 clockPos = it
                                 store.setClockPos(it)
+                            },
+                            clockSize = clockSize,
+                            onClockSize = {
+                                clockSize = it
+                                store.setClockSize(it)
+                            },
+                            clockRot = clockRot,
+                            onClockRot = {
+                                clockRot = it
+                                store.setClockRot(it)
+                            },
+                            showClock = showClock,
+                            onShowClock = {
+                                showClock = it
+                                store.setShowClock(it)
+                            },
+                            showWidget = showWidget,
+                            onShowWidget = {
+                                showWidget = it
+                                store.setShowWidget(it)
+                            },
+                            showLogin = showLogin,
+                            onShowLogin = {
+                                showLogin = it
+                                store.setShowLogin(it)
                             },
                             initialTab = lastSettingsTab,
                             onTabChanged = { lastSettingsTab = it },
