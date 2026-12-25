@@ -124,7 +124,7 @@ private fun OptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-private enum class SettingsTab(val label: String) {
+enum class SettingsTab(val label: String) {
     GENERAL("一般"),
     VIDEO("ビデオ"),
     DESKTOP("デスクトップ")
@@ -146,14 +146,16 @@ fun SettingsScreen(
     onParticlesOn: (Boolean) -> Unit,
     season: Season,
     onSeason: (Season) -> Unit,
+    initialTab: SettingsTab,
+    onTabChanged: (SettingsTab) -> Unit,
+    onMinimize: () -> Unit,
     onClose: () -> Unit
 ) {
     BackHandler(onBack = onClose)
 
-    var tab by remember { mutableStateOf(SettingsTab.GENERAL) }
+    var tab by remember { mutableStateOf(initialTab) }
     var maximized by remember { mutableStateOf(false) }
 
-    // ウィンドウサイズ（dp）
     var width by remember { mutableStateOf(560.dp) }
     var height by remember { mutableStateOf(540.dp) }
     val dens = LocalDensity.current
@@ -165,6 +167,11 @@ fun SettingsScreen(
 
     val winW: Dp = if (maximized) maxW else width.coerceIn(minW, maxW)
     val winH: Dp = if (maximized) maxH else height.coerceIn(minH, maxH)
+
+    fun selectTab(t: SettingsTab) {
+        tab = t
+        onTabChanged(t)
+    }
 
     Box(
         Modifier
@@ -184,7 +191,6 @@ fun SettingsScreen(
                 extraDim = Color(0x66000000)
             ) {
                 Column(Modifier.fillMaxSize()) {
-                    // タイトルバー
                     Row(
                         Modifier
                             .fillMaxWidth()
@@ -201,8 +207,7 @@ fun SettingsScreen(
                             fontWeight = FontWeight.SemiBold,
                             modifier = Modifier.weight(1f)
                         )
-                        // − □ ×
-                        IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
+                        IconButton(onClick = onMinimize, modifier = Modifier.size(32.dp)) {
                             QIcon(Icons.Filled.Remove, 16.dp)
                         }
                         IconButton(
@@ -216,9 +221,7 @@ fun SettingsScreen(
                         }
                     }
 
-                    // 本体
                     Row(Modifier.fillMaxSize()) {
-                        // 左カテゴリ
                         Column(
                             Modifier
                                 .width(150.dp)
@@ -231,7 +234,7 @@ fun SettingsScreen(
                                 Row(
                                     Modifier
                                         .fillMaxWidth()
-                                        .clickable { tab = t }
+                                        .clickable { selectTab(t) }
                                         .background(if (selected) Color(0x33FFFFFF) else Color.Transparent)
                                         .padding(horizontal = 12.dp, vertical = 10.dp),
                                     verticalAlignment = Alignment.CenterVertically
@@ -253,7 +256,6 @@ fun SettingsScreen(
                                 .background(Color(0x22FFFFFF))
                         )
 
-                        // 右内容
                         Column(
                             Modifier
                                 .weight(1f)
@@ -321,9 +323,7 @@ fun SettingsScreen(
                 }
             }
 
-            // ドラッグでリサイズ（最大化中は無効）
             if (!maximized) {
-                // 右端
                 Box(
                     Modifier
                         .align(Alignment.CenterEnd)
@@ -337,7 +337,6 @@ fun SettingsScreen(
                             }
                         }
                 )
-                // 下端
                 Box(
                     Modifier
                         .align(Alignment.BottomCenter)
@@ -351,7 +350,6 @@ fun SettingsScreen(
                             }
                         }
                 )
-                // 右下角
                 Box(
                     Modifier
                         .align(Alignment.BottomEnd)
