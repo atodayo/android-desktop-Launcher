@@ -67,4 +67,11 @@
     <string name="pos_top">Сверху</string>
     <string name="pos_center">По центру</string>
     <string name="pos_bottom">Снизу</string>
+    <string name="sys_color_title">Цвет системной информации</string>
+    <string name="login_color_title">Цвет входа</string>
+    <string name="clock_pos_xy_title">Положение часов</string>
+    <string name="sys_pos_xy_title">Положение системной информации</string>
+    <string name="login_pos_xy_title">Положение входа</string>
+    <string name="lock_edit_btn">Изменить макет</string>
+    <string name="lock_edit_done">Готово</string>
 </resources>
