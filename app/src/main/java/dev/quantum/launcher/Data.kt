@@ -50,27 +50,51 @@ class Store(ctx: Context) {
     fun sysWidgetOn(): Boolean = sp.getBoolean("sys_widget", false)
     fun setSysWidgetOn(on: Boolean) { sp.edit().putBoolean("sys_widget", on).apply() }
 
+    // システムウィジェットの個別表示
+    fun sysCpu(): Boolean = sp.getBoolean("sys_cpu", true)
+    fun setSysCpu(on: Boolean) { sp.edit().putBoolean("sys_cpu", on).apply() }
+    fun sysMem(): Boolean = sp.getBoolean("sys_mem", true)
+    fun setSysMem(on: Boolean) { sp.edit().putBoolean("sys_mem", on).apply() }
+    fun sysDisk(): Boolean = sp.getBoolean("sys_disk", true)
+    fun setSysDisk(on: Boolean) { sp.edit().putBoolean("sys_disk", on).apply() }
+    fun sysBat(): Boolean = sp.getBoolean("sys_bat", true)
+    fun setSysBat(on: Boolean) { sp.edit().putBoolean("sys_bat", on).apply() }
+
+    // 各ブロックの位置（-255..255、0が中央）
+    fun clockX(): Int = sp.getInt("clock_x", 0)
+    fun setClockX(x: Int) { sp.edit().putInt("clock_x", x).apply() }
+    fun clockY(): Int = sp.getInt("clock_y", 0)
+    fun setClockY(y: Int) { sp.edit().putInt("clock_y", y).apply() }
+
+    fun sysX(): Int = sp.getInt("sys_x", 0)
+    fun setSysX(x: Int) { sp.edit().putInt("sys_x", x).apply() }
+    fun sysY(): Int = sp.getInt("sys_y", 0)
+    fun setSysY(y: Int) { sp.edit().putInt("sys_y", y).apply() }
+
+    fun loginX(): Int = sp.getInt("login_x", 0)
+    fun setLoginX(x: Int) { sp.edit().putInt("login_x", x).apply() }
+    fun loginY(): Int = sp.getInt("login_y", 0)
+    fun setLoginY(y: Int) { sp.edit().putInt("login_y", y).apply() }
+
+    // 色
     fun clockColor(): Int = sp.getInt("clock_color", 0xFFF4A6B8.toInt())
     fun setClockColor(argb: Int) { sp.edit().putInt("clock_color", argb).apply() }
+
+    fun sysColor(): Int = sp.getInt("sys_color", 0xFFFFFFFF.toInt())
+    fun setSysColor(argb: Int) { sp.edit().putInt("sys_color", argb).apply() }
+
+    fun loginColor(): Int = sp.getInt("login_color", 0xFFFFFFFF.toInt())
+    fun setLoginColor(argb: Int) { sp.edit().putInt("login_color", argb).apply() }
 
     fun clockPos(): String = sp.getString("clock_pos", "center") ?: "center"
     fun setClockPos(pos: String) { sp.edit().putString("clock_pos", pos).apply() }
 
-    // 自由配置（0f..1f）
-    fun clockX(): Float = sp.getFloat("clock_x", 0.5f)
-    fun setClockX(x: Float) { sp.edit().putFloat("clock_x", x).apply() }
-    fun clockY(): Float = sp.getFloat("clock_y", 0.35f)
-    fun setClockY(y: Float) { sp.edit().putFloat("clock_y", y).apply() }
-
-    // 時計サイズ（small / medium / large）
     fun clockSize(): String = sp.getString("clock_size", "medium") ?: "medium"
     fun setClockSize(s: String) { sp.edit().putString("clock_size", s).apply() }
 
-    // 回転（度）
     fun clockRot(): Float = sp.getFloat("clock_rot", 0f)
     fun setClockRot(r: Float) { sp.edit().putFloat("clock_rot", r).apply() }
 
-    // 要素表示
     fun showClock(): Boolean = sp.getBoolean("show_clock", true)
     fun setShowClock(on: Boolean) { sp.edit().putBoolean("show_clock", on).apply() }
     fun showWidget(): Boolean = sp.getBoolean("show_widget", true)
