@@ -247,111 +247,6 @@ fun TopBar(
 private val DOCK_PITCH = 44.dp
 
 @Composable
-fun DockApp(
-    pkg: String,
-    liftTarget: Float,
-    dragging: Boolean,
-    dragOffset: Float,
-    onDragStart: () -> Unit,
-    onDrag: (Float) -> Unit,
-    onDragEnd: () -> Unit,
-    onRemove: () -> Unit
-) {
-    val ctx = LocalContext.current
-    val scope = rememberCoroutineScope()
-    val slop = LocalViewConfiguration.current.touchSlop
-    var menu by remember { mutableStateOf(false) }
-    var moved by remember { mutableStateOf(false) }
-    var suppress by remember { mutableStateOf(false) }
-
-    var entered by remember { mutableStateOf(false) }
-    var removing by remember { mutableStateOf(false) }
-    LaunchedEffect(Unit) { entered = true }
-    val appear by animateFloatAsState(
-        targetValue = if (entered && !removing) 1f else 0f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 380f),
-        label = "dockAppear"
-    )
-
-    val lift by animateFloatAsState(
-        targetValue = if (dragging) 10f else liftTarget,
-        animationSpec = spring(dampingRatio = 0.55f, stiffness = 400f),
-        label = "dockLift"
-    )
-    val scale by animateFloatAsState(
-        targetValue = if (dragging) 1.15f else 1f,
-        animationSpec = spring(dampingRatio = 0.6f, stiffness = 500f),
-        label = "dockScale"
-    )
-
-    Box(
-        Modifier
-            .zIndex(if (dragging) 1f else 0f)
-            .graphicsLayer {
-                val ap = 0.4f + 0.6f * appear
-                translationY = -lift * density
-                translationX = if (dragging) dragOffset else 0f
-                scaleX = scale * ap
-                scaleY = scale * ap
-                alpha = appear.coerceIn(0f, 1f)
-            }
-    ) {
-        AppIcon(
-            pkg, 34.dp,
-            Modifier
-                .padding(5.dp)
-                .clip(RoundedCornerShape(9.dp))
-                .clickable { if (!suppress) launchApp(ctx, pkg) }
-                .pointerInput(pkg) {
-                    var total = 0f
-                    detectDragGesturesAfterLongPress(
-                        onDragStart = {
-                            total = 0f
-                            moved = false
-                            suppress = true
-                            onDragStart()
-                        },
-                        onDrag = { change, amount ->
-                            change.consume()
-                            total += amount.x
-                            if (kotlin.math.abs(total) > slop) moved = true
-                            onDrag(amount.x)
-                        },
-                        onDragEnd = {
-                            if (!moved) menu = true
-                            onDragEnd()
-                            scope.launch {
-                                delay(300)
-                                suppress = false
-                            }
-                        },
-                        onDragCancel = {
-                            onDragEnd()
-                            scope.launch {
-                                delay(300)
-                                suppress = false
-                            }
-                        }
-                    )
-                }
-        )
-        DropdownMenu(expanded = menu, onDismissRequest = { menu = false }) {
-            DropdownMenuItem(
-                text = { Text(stringResource(R.string.remove_from_dock)) },
-                onClick = {
-                    menu = false
-                    removing = true
-                    scope.launch {
-                        delay(200)
-                        onRemove()
-                    }
-                }
-            )
-        }
-    }
-}
-
-@Composable
 fun Taskbar(
     dock: List<String>,
     maxW: Dp,
@@ -444,34 +339,42 @@ fun Taskbar(
         dock.forEachIndexed { i, pkg ->
             key(pkg) {
                 val cx = pad + pitch * 2 + (if (dock.isNotEmpty()) sepW else 0f) + i * pitch + pitch / 2f
-                DockApp(
-                    pkg = pkg,
-                    liftTarget = liftFor(cx),
-                    dragging = draggingPkg == pkg,
-                    dragOffset = if (draggingPkg == pkg) dragOffset else 0f,
-                    onDragStart = {
-                        draggingPkg = pkg
-                        dragOffset = 0f
-                    },
-                    onDrag = { dx ->
-                        dragOffset += dx
-                        val list = currentDock
-                        val idx = list.indexOf(pkg)
-                        if (dragOffset > pitch / 2f && idx >= 0 && idx < list.lastIndex) {
-                            onMove(pkg, list[idx + 1])
-                            dragOffset -= pitch
-                        } else if (dragOffset < -pitch / 2f && idx > 0) {
-                            onMove(pkg, list[idx - 1])
-                            dragOffset += pitch
-                        }
-                    },
-                    onDragEnd = {
-                        draggingPkg = null
-                        dragOffset = 0f
-                        onCommit()
-                    },
-                    onRemove = { onRemove(pkg) }
+                val targetX = (i * pitch).let { if (draggingPkg == pkg) it + dragOffset else it }
+                val animX by animateFloatAsState(
+                    targetValue = targetX,
+                    animationSpec = spring(dampingRatio = 0.75f, stiffness = 500f),
+                    label = "dockItemX_$pkg"
                 )
+                Box(Modifier.graphicsLayer { translationX = animX - i * pitch }) {
+                    DockApp(
+                        pkg = pkg,
+                        liftTarget = liftFor(cx),
+                        dragging = draggingPkg == pkg,
+                        dragOffset = 0f,
+                        onDragStart = {
+                            draggingPkg = pkg
+                            dragOffset = 0f
+                        },
+                        onDrag = { dx ->
+                            dragOffset += dx
+                            val list = currentDock
+                            val idx = list.indexOf(pkg)
+                            if (dragOffset > pitch / 2f && idx >= 0 && idx < list.lastIndex) {
+                                onMove(pkg, list[idx + 1])
+                                dragOffset -= pitch
+                            } else if (dragOffset < -pitch / 2f && idx > 0) {
+                                onMove(pkg, list[idx - 1])
+                                dragOffset += pitch
+                            }
+                        },
+                        onDragEnd = {
+                            draggingPkg = null
+                            dragOffset = 0f
+                            onCommit()
+                        },
+                        onRemove = { onRemove(pkg) }
+                    )
+                }
             }
         }
     }
