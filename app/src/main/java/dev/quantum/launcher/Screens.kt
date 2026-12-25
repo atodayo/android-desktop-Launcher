@@ -499,15 +499,15 @@ fun AppGridCell(
                 shape = shape
             )
             .combinedClickable(onClick = onClick, onLongClick = onLongClick)
-            .padding(vertical = 8.dp, horizontal = 2.dp),
+            .padding(vertical = 10.dp, horizontal = 4.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        AppIcon(app.pkg, 38.dp)
-        Spacer(Modifier.height(5.dp))
+        AppIcon(app.pkg, 42.dp)
+        Spacer(Modifier.height(6.dp))
         Text(
             app.label,
             color = Color.White,
-            fontSize = 9.5.sp,
+            fontSize = 10.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
             textAlign = TextAlign.Center,
@@ -529,20 +529,17 @@ fun SearchScreen(
     var q by remember { mutableStateOf("") }
     var menuFor by remember { mutableStateOf<String?>(null) }
     val fr = remember { FocusRequester() }
-    LaunchedEffect(Unit) { fr.requestFocus() }
     BackHandler(onBack = onClose)
     val list = remember(apps, q) {
         if (q.isBlank()) apps else apps.filter { it.label.contains(q.trim(), ignoreCase = true) }
     }
 
-    // 背景は完全に透明にして、ウィンドウだけ中央に出す（タスクバーを見えるように）
     Box(
         Modifier
             .fillMaxSize()
-            .padding(bottom = 80.dp), // タスクバー分あける
+            .padding(bottom = 80.dp),
         contentAlignment = Alignment.Center
     ) {
-        // ウィンドウ外をタップしたら閉じる
         Box(
             Modifier
                 .fillMaxSize()
@@ -551,36 +548,53 @@ fun SearchScreen(
         GlassBox(
             Modifier
                 .padding(horizontal = 24.dp)
-                .widthIn(max = 440.dp)
-                .fillMaxWidth(0.82f)
-                .height(420.dp)
+                .widthIn(max = 460.dp)
+                .fillMaxWidth(0.86f)
+                .height(480.dp)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
             RoundedCornerShape(22.dp),
             offFill = Color(0xF0161520),
             extraDim = Color(0x44000000)
         ) {
-            Column(Modifier.fillMaxSize().padding(14.dp)) {
-                // 検索バー
+            Column(Modifier.fillMaxSize().padding(16.dp)) {
+                // 検索バー（細め・角丸控えめ）
                 TextField(
                     value = q,
                     onValueChange = { q = it },
                     singleLine = true,
-                    placeholder = { Text(stringResource(R.string.search_placeholder)) },
-                    leadingIcon = { QIcon(Icons.Filled.Search, 18.dp) },
-                    shape = RoundedCornerShape(50),
-                    colors = fieldColors(),
-                    modifier = Modifier.fillMaxWidth().focusRequester(fr)
+                    placeholder = {
+                        Text(
+                            stringResource(R.string.search_placeholder),
+                            fontSize = 13.sp,
+                            color = Color(0x99FFFFFF)
+                        )
+                    },
+                    leadingIcon = { QIcon(Icons.Filled.Search, 16.dp) },
+                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp),
+                    shape = RoundedCornerShape(14.dp),
+                    colors = TextFieldDefaults.colors(
+                        focusedContainerColor = Color(0x33FFFFFF),
+                        unfocusedContainerColor = Color(0x26FFFFFF),
+                        focusedIndicatorColor = Color.Transparent,
+                        unfocusedIndicatorColor = Color.Transparent,
+                        focusedTextColor = Color.White,
+                        unfocusedTextColor = Color.White,
+                        cursorColor = Color.White,
+                        focusedLeadingIconColor = Color(0xCCFFFFFF),
+                        unfocusedLeadingIconColor = Color(0xCCFFFFFF)
+                    ),
+                    modifier = Modifier.fillMaxWidth().height(46.dp).focusRequester(fr)
                 )
 
-                Spacer(Modifier.height(10.dp))
+                Spacer(Modifier.height(12.dp))
 
-                // グリッド（5列均等）
+                // グリッド（余裕ある間隔）
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(5),
                     modifier = Modifier.weight(1f).fillMaxWidth(),
                     contentPadding = PaddingValues(0.dp),
-                    horizontalArrangement = Arrangement.spacedBy(2.dp),
-                    verticalArrangement = Arrangement.spacedBy(2.dp)
+                    horizontalArrangement = Arrangement.spacedBy(8.dp),
+                    verticalArrangement = Arrangement.spacedBy(10.dp)
                 ) {
                     items(list, key = { it.pkg }) { app ->
                         Box(Modifier.fillMaxWidth()) {
@@ -620,7 +634,7 @@ fun SearchScreen(
                     }
                 }
 
-                Spacer(Modifier.height(8.dp))
+                Spacer(Modifier.height(10.dp))
 
                 // フッター
                 Row(
