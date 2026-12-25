@@ -63,4 +63,8 @@
     <string name="show_clock">Часы</string>
     <string name="show_widget">Системный виджет</string>
     <string name="show_login">Вход</string>
+    <string name="clock_pos_title">Положение часов на экране блокировки</string>
+    <string name="pos_top">Сверху</string>
+    <string name="pos_center">По центру</string>
+    <string name="pos_bottom">Снизу</string>
 </resources>
