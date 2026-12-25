@@ -163,15 +163,24 @@ fun QuantumApp(tick: Int) {
     var particlesOn by remember { mutableStateOf(store.particlesOn()) }
     var season by remember { mutableStateOf(Season.fromTag(store.season())) }
     var sysWidgetOn by remember { mutableStateOf(store.sysWidgetOn()) }
+    var sysCpu by remember { mutableStateOf(store.sysCpu()) }
+    var sysMem by remember { mutableStateOf(store.sysMem()) }
+    var sysDisk by remember { mutableStateOf(store.sysDisk()) }
+    var sysBat by remember { mutableStateOf(store.sysBat()) }
     var clockColor by remember { mutableStateOf(Color(store.clockColor())) }
-    var clockPos by remember { mutableStateOf(store.clockPos()) }
+    var sysColor by remember { mutableStateOf(Color(store.sysColor())) }
+    var loginColor by remember { mutableStateOf(Color(store.loginColor())) }
+    var clockX by remember { mutableStateOf(store.clockX()) }
+    var clockY by remember { mutableStateOf(store.clockY()) }
+    var sysX by remember { mutableStateOf(store.sysX()) }
+    var sysY by remember { mutableStateOf(store.sysY()) }
+    var loginX by remember { mutableStateOf(store.loginX()) }
+    var loginY by remember { mutableStateOf(store.loginY()) }
     var clockSize by remember { mutableStateOf(store.clockSize()) }
     var clockRot by remember { mutableStateOf(store.clockRot()) }
     var showClock by remember { mutableStateOf(store.showClock()) }
     var showWidget by remember { mutableStateOf(store.showWidget()) }
     var showLogin by remember { mutableStateOf(store.showLogin()) }
-    var clockX by remember { mutableStateOf(store.clockX()) }
-    var clockY by remember { mutableStateOf(store.clockY()) }
     var rootSize by remember { mutableStateOf(IntSize.Zero) }
     var lastSettingsTab by remember { mutableStateOf(SettingsTab.GENERAL) }
     val clock = rememberCosmicClock()
@@ -326,21 +335,27 @@ fun QuantumApp(tick: Int) {
                     particlesOn = particlesOn,
                     season = season,
                     sysWidgetOn = sysWidgetOn,
+                    sysCpu = sysCpu,
+                    sysMem = sysMem,
+                    sysDisk = sysDisk,
+                    sysBat = sysBat,
                     clockColor = clockColor,
-                    clockPos = clockPos,
+                    sysColor = sysColor,
+                    loginColor = loginColor,
                     clockX = clockX,
                     clockY = clockY,
+                    sysX = sysX,
+                    sysY = sysY,
+                    loginX = loginX,
+                    loginY = loginY,
                     clockSize = clockSize,
                     clockRot = clockRot,
                     showClock = showClock,
                     showWidget = showWidget,
                     showLogin = showLogin,
-                    onClockXY = { x, y ->
-                        clockX = x
-                        clockY = y
-                        store.setClockX(x)
-                        store.setClockY(y)
-                    }
+                    onClockXY = { x, y -> clockX = x; clockY = y; store.setClockX(x); store.setClockY(y) },
+                    onSysXY = { x, y -> sysX = x; sysY = y; store.setSysX(x); store.setSysY(y) },
+                    onLoginXY = { x, y -> loginX = x; loginY = y; store.setLoginX(x); store.setLoginY(y) }
                 )
                 1 -> SleepScreen(onWake = { mode = Mode.Home })
                 2 -> RestartScreen(onDone = { Session.unlocked = false; mode = Mode.Lock })
@@ -420,64 +435,35 @@ fun QuantumApp(tick: Int) {
                             glass = glass,
                             onGlass = { changeGlass(it) },
                             liquidOpt = liquidOpt,
-                            onLiquidOpt = {
-                                liquidOpt = it
-                                store.setLiquidOptimized(it)
-                            },
+                            onLiquidOpt = { liquidOpt = it; store.setLiquidOptimized(it) },
                             bgMode = bgMode,
                             onBgMode = { changeBg(it) },
                             onPickImage = { picker.launch(arrayOf("image/*")) },
                             onPickVideo = { videoPicker.launch(arrayOf("video/*")) },
                             particlesOn = particlesOn,
-                            onParticlesOn = {
-                                particlesOn = it
-                                store.setParticlesOn(it)
-                            },
+                            onParticlesOn = { particlesOn = it; store.setParticlesOn(it) },
                             season = season,
-                            onSeason = {
-                                season = it
-                                store.setSeason(it.tag)
-                            },
+                            onSeason = { season = it; store.setSeason(it.tag) },
                             sysWidgetOn = sysWidgetOn,
-                            onSysWidgetOn = {
-                                sysWidgetOn = it
-                                store.setSysWidgetOn(it)
-                            },
-                            clockColor = clockColor,
-                            onClockColor = {
-                                clockColor = it
-                                store.setClockColor(it.toArgb())
-                            },
-                            clockPos = clockPos,
-                            onClockPos = {
-                                clockPos = it
-                                store.setClockPos(it)
-                            },
-                            clockSize = clockSize,
-                            onClockSize = {
-                                clockSize = it
-                                store.setClockSize(it)
-                            },
-                            clockRot = clockRot,
-                            onClockRot = {
-                                clockRot = it
-                                store.setClockRot(it)
-                            },
-                            showClock = showClock,
-                            onShowClock = {
-                                showClock = it
-                                store.setShowClock(it)
-                            },
-                            showWidget = showWidget,
-                            onShowWidget = {
-                                showWidget = it
-                                store.setShowWidget(it)
-                            },
-                            showLogin = showLogin,
-                            onShowLogin = {
-                                showLogin = it
-                                store.setShowLogin(it)
-                            },
+                            onSysWidgetOn = { sysWidgetOn = it; store.setSysWidgetOn(it) },
+                            sysCpu = sysCpu, onSysCpu = { sysCpu = it; store.setSysCpu(it) },
+                            sysMem = sysMem, onSysMem = { sysMem = it; store.setSysMem(it) },
+                            sysDisk = sysDisk, onSysDisk = { sysDisk = it; store.setSysDisk(it) },
+                            sysBat = sysBat, onSysBat = { sysBat = it; store.setSysBat(it) },
+                            clockColor = clockColor, onClockColor = { clockColor = it; store.setClockColor(it.toArgb()) },
+                            sysColor = sysColor, onSysColor = { sysColor = it; store.setSysColor(it.toArgb()) },
+                            loginColor = loginColor, onLoginColor = { loginColor = it; store.setLoginColor(it.toArgb()) },
+                            clockX = clockX, onClockX = { clockX = it; store.setClockX(it) },
+                            clockY = clockY, onClockY = { clockY = it; store.setClockY(it) },
+                            sysX = sysX, onSysX = { sysX = it; store.setSysX(it) },
+                            sysY = sysY, onSysY = { sysY = it; store.setSysY(it) },
+                            loginX = loginX, onLoginX = { loginX = it; store.setLoginX(it) },
+                            loginY = loginY, onLoginY = { loginY = it; store.setLoginY(it) },
+                            clockSize = clockSize, onClockSize = { clockSize = it; store.setClockSize(it) },
+                            clockRot = clockRot, onClockRot = { clockRot = it; store.setClockRot(it) },
+                            showClock = showClock, onShowClock = { showClock = it; store.setShowClock(it) },
+                            showWidget = showWidget, onShowWidget = { showWidget = it; store.setShowWidget(it) },
+                            showLogin = showLogin, onShowLogin = { showLogin = it; store.setShowLogin(it) },
                             initialTab = lastSettingsTab,
                             onTabChanged = { lastSettingsTab = it },
                             onMinimize = { mode = Mode.Home },
