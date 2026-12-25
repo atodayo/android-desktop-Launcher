@@ -148,6 +148,8 @@ fun SettingsScreen(
     onParticlesOn: (Boolean) -> Unit,
     season: Season,
     onSeason: (Season) -> Unit,
+    sysWidgetOn: Boolean,
+    onSysWidgetOn: (Boolean) -> Unit,
     initialTab: SettingsTab,
     onTabChanged: (SettingsTab) -> Unit,
     onMinimize: () -> Unit,
@@ -290,6 +292,11 @@ fun SettingsScreen(
                                             OptionRow(seasonName(s), s == season) { onSeason(s) }
                                         }
                                     }
+
+                                    Spacer(Modifier.height(16.dp))
+                                    SectionTitle(stringResource(R.string.sys_widget_title))
+                                    OptionRow(stringResource(R.string.effects_on), sysWidgetOn) { onSysWidgetOn(true) }
+                                    OptionRow(stringResource(R.string.effects_off), !sysWidgetOn) { onSysWidgetOn(false) }
                                 }
 
                                 SettingsTab.DESKTOP -> {
