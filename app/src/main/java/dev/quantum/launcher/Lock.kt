@@ -4,8 +4,8 @@ package dev.quantum.launcher
 
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -30,7 +30,6 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -78,7 +77,7 @@ fun HexAvatar() {
 private fun ClockBlock(
     hour: String, minute: String, date: String,
     hourSize: TextUnit, minuteSize: TextUnit,
-    hourColor: Color = Color(0xFFF4A6B8)
+    hourColor: Color
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Row(verticalAlignment = Alignment.Top) {
@@ -98,21 +97,22 @@ private fun LoginBlock(
     pw: String,
     onPw: (String) -> Unit,
     err: String,
-    onSubmit: () -> Unit
+    onSubmit: () -> Unit,
+    accentColor: Color
 ) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         HexAvatar()
         Spacer(Modifier.height(8.dp))
-        Text(stringResource(R.string.app_name), color = Color.White, fontSize = 13.sp)
+        Text(stringResource(R.string.app_name), color = accentColor, fontSize = 13.sp)
         Spacer(Modifier.height(14.dp))
         TextField(
             value = pw,
             onValueChange = onPw,
             singleLine = true,
             placeholder = { Text(stringResource(if (hasPassword) R.string.pw_enter else R.string.pw_new)) },
-            leadingIcon = { QIcon(Icons.Filled.Lock, 16.dp) },
+            leadingIcon = { QIcon(Icons.Filled.Lock, 16.dp, accentColor) },
             trailingIcon = {
-                IconButton(onClick = onSubmit) { QIcon(Icons.Filled.ArrowForward, 18.dp) }
+                IconButton(onClick = onSubmit) { QIcon(Icons.Filled.ArrowForward, 18.dp, accentColor) }
             },
             visualTransformation = PasswordVisualTransformation(),
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Password, imeAction = ImeAction.Done),
@@ -141,19 +141,31 @@ fun LockScreen(
     particlesOn: Boolean = false,
     season: Season = Season.SPRING,
     sysWidgetOn: Boolean = false,
+    sysCpu: Boolean = true,
+    sysMem: Boolean = true,
+    sysDisk: Boolean = true,
+    sysBat: Boolean = true,
     clockColor: Color = Color(0xFFF4A6B8),
-    clockPos: String = "center",
-    clockX: Float = 0.5f,
-    clockY: Float = 0.35f,
+    sysColor: Color = Color.White,
+    loginColor: Color = Color.White,
+    clockX: Int = 0,
+    clockY: Int = 0,
+    sysX: Int = 0,
+    sysY: Int = 0,
+    loginX: Int = 0,
+    loginY: Int = 0,
     clockSize: String = "medium",
     clockRot: Float = 0f,
     showClock: Boolean = true,
     showWidget: Boolean = true,
     showLogin: Boolean = true,
-    onClockXY: (Float, Float) -> Unit = { _, _ -> }
+    onClockXY: (Int, Int) -> Unit = { _, _ -> },
+    onSysXY: (Int, Int) -> Unit = { _, _ -> },
+    onLoginXY: (Int, Int) -> Unit = { _, _ -> }
 ) {
     var pw by remember { mutableStateOf("") }
     var err by remember { mutableStateOf("") }
+    var editMode by remember { mutableStateOf(false) }
     val tooShort = stringResource(R.string.pw_too_short)
     val wrongPw = stringResource(R.string.pw_wrong)
 
@@ -193,61 +205,110 @@ fun LockScreen(
         }
 
         BoxWithConstraints(Modifier.fillMaxSize()) {
-            val wide = maxWidth > maxHeight
+            val maxW = maxWidth.value
+            val maxH = maxHeight.value
 
-            // 時計＋ウィジェットブロック（自由配置）
-            if (showClock || (showWidget && sysWidgetOn)) {
-                val xCur by rememberUpdatedState(clockX)
-                val yCur by rememberUpdatedState(clockY)
+            // 時計ブロック
+            if (showClock) {
+                val cx by rememberUpdatedState(clockX)
+                val cy by rememberUpdatedState(clockY)
                 Box(
                     Modifier
-                        .align(Alignment.TopStart)
+                        .align(Alignment.Center)
                         .graphicsLayer {
-                            translationX = (xCur * maxWidth.value - 60f).dp.value * density
-                            translationY = (yCur * maxHeight.value - 40f).dp.value * density
+                            translationX = (cx / 255f * maxW * 0.5f).dp.value * density
+                            translationY = (cy / 255f * maxH * 0.5f).dp.value * density
                             rotationZ = clockRot
                         }
-                        .pointerInput(Unit) {
-                            detectDragGestures { change, dragAmount ->
-                                change.consume()
-                                val nx = (xCur + dragAmount.x / maxWidth.toPx()).coerceIn(0.05f, 0.95f)
-                                val ny = (yCur + dragAmount.y / maxHeight.toPx()).coerceIn(0.05f, 0.95f)
-                                onClockXY(nx, ny)
-                            }
-                        }
+                        .then(
+                            if (editMode) Modifier.pointerInput(Unit) {
+                                detectDragGestures { change, dragAmount ->
+                                    change.consume()
+                                    val nx = (cx + (dragAmount.x / (maxWidth.toPx() * 0.5f) * 255f)).toInt().coerceIn(-255, 255)
+                                    val ny = (cy + (dragAmount.y / (maxHeight.toPx() * 0.5f) * 255f)).toInt().coerceIn(-255, 255)
+                                    onClockXY(nx, ny)
+                                }
+                            } else Modifier
+                        )
                 ) {
-                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        if (showClock) {
-                            ClockBlock(hour, minute, date, hourSp, minSp, clockColor)
-                        }
-                        if (showWidget && sysWidgetOn) {
-                            if (showClock) Spacer(Modifier.height(14.dp))
-                            SystemWidget()
-                        }
-                    }
+                    ClockBlock(hour, minute, date, hourSp, minSp, clockColor)
                 }
             }
 
-            // ログイン
-            if (showLogin) {
-                if (wide) {
-                    Row(
-                        Modifier.align(Alignment.CenterEnd).padding(24.dp).imePadding(),
-                        verticalAlignment = Alignment.CenterVertically
-                    ) {
-                        LoginBlock(hasPassword, pw, { pw = it; err = "" }, err) { submit() }
-                    }
-                } else {
-                    Column(
-                        Modifier.align(Alignment.Center).padding(24.dp).imePadding(),
-                        horizontalAlignment = Alignment.CenterHorizontally
-                    ) {
-                        if (!showClock && !(showWidget && sysWidgetOn)) {
-                            // 時計なしならログインだけ中央
+            // システムウィジェットブロック
+            if (showWidget && sysWidgetOn) {
+                val sx by rememberUpdatedState(sysX)
+                val sy by rememberUpdatedState(sysY)
+                Box(
+                    Modifier
+                        .align(Alignment.Center)
+                        .graphicsLayer {
+                            translationX = (sx / 255f * maxW * 0.5f).dp.value * density
+                            translationY = (sy / 255f * maxH * 0.5f).dp.value * density
                         }
-                        LoginBlock(hasPassword, pw, { pw = it; err = "" }, err) { submit() }
-                    }
+                        .then(
+                            if (editMode) Modifier.pointerInput(Unit) {
+                                detectDragGestures { change, dragAmount ->
+                                    change.consume()
+                                    val nx = (sx + (dragAmount.x / (maxWidth.toPx() * 0.5f) * 255f)).toInt().coerceIn(-255, 255)
+                                    val ny = (sy + (dragAmount.y / (maxHeight.toPx() * 0.5f) * 255f)).toInt().coerceIn(-255, 255)
+                                    onSysXY(nx, ny)
+                                }
+                            } else Modifier
+                        )
+                ) {
+                    SystemWidget(
+                        showCpu = sysCpu,
+                        showMem = sysMem,
+                        showDisk = sysDisk,
+                        showBat = sysBat,
+                        textColor = sysColor
+                    )
                 }
+            }
+
+            // ログインブロック
+            if (showLogin) {
+                val lx by rememberUpdatedState(loginX)
+                val ly by rememberUpdatedState(loginY)
+                Box(
+                    Modifier
+                        .align(Alignment.Center)
+                        .graphicsLayer {
+                            translationX = (lx / 255f * maxW * 0.5f).dp.value * density
+                            translationY = (ly / 255f * maxH * 0.5f).dp.value * density
+                        }
+                        .then(
+                            if (editMode) Modifier.pointerInput(Unit) {
+                                detectDragGestures { change, dragAmount ->
+                                    change.consume()
+                                    val nx = (lx + (dragAmount.x / (maxWidth.toPx() * 0.5f) * 255f)).toInt().coerceIn(-255, 255)
+                                    val ny = (ly + (dragAmount.y / (maxHeight.toPx() * 0.5f) * 255f)).toInt().coerceIn(-255, 255)
+                                    onLoginXY(nx, ny)
+                                }
+                            } else Modifier
+                        )
+                        .imePadding()
+                ) {
+                    LoginBlock(hasPassword, pw, { pw = it; err = "" }, err, { submit() }, loginColor)
+                }
+            }
+        }
+
+        // 編集モード切替ボタン
+        Box(
+            Modifier
+                .align(Alignment.BottomEnd)
+                .navigationBarsPadding()
+                .padding(16.dp)
+                .clickable { editMode = !editMode }
+        ) {
+            Pill(active = editMode) {
+                Text(
+                    if (editMode) "完了" else "配置編集",
+                    color = Color.White,
+                    fontSize = 11.sp
+                )
             }
         }
 
