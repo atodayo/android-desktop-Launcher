@@ -49,4 +49,7 @@
     <string name="opt_on">On (recommended)</string>
     <string name="opt_off">Off (may lag)</string>
     <string name="liquid_opt_warning">Warning: turning this off keeps the full Liquid Glass effect and moving background, but may cause lag depending on your device.</string>
+    <string name="tab_general">General</string>
+    <string name="tab_video">Video</string>
+    <string name="tab_desktop">Desktop</string>
 </resources>
