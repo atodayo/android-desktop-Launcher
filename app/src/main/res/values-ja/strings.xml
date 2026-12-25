@@ -50,4 +50,5 @@
     <string name="tab_general">一般</string>
     <string name="tab_video">ビデオ</string>
     <string name="tab_desktop">デスクトップ</string>
+    <string name="sys_widget_title">システム情報ウィジェット</string>
 </resources>
