@@ -78,7 +78,14 @@ private fun readStoragePct(): Int {
 }
 
 @Composable
-fun SystemWidget(modifier: Modifier = Modifier) {
+fun SystemWidget(
+    modifier: Modifier = Modifier,
+    showCpu: Boolean = true,
+    showMem: Boolean = true,
+    showDisk: Boolean = true,
+    showBat: Boolean = true,
+    textColor: Color = Color.White
+) {
     val ctx = LocalContext.current
     var info by remember { mutableStateOf(SysInfo()) }
 
@@ -115,25 +122,25 @@ fun SystemWidget(modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(8.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        StatCard("CPU", info.cpu?.let { "$it%" } ?: "--")
-        StatCard("MEM", "${info.memUsedPct}%")
-        StatCard("DISK", "${info.storageUsedPct}%")
-        StatCard("BAT", "${info.battery}%", "${"%.1f".format(info.batteryTemp)}°C")
+        if (showCpu) StatCard("CPU", info.cpu?.let { "$it%" } ?: "--", textColor)
+        if (showMem) StatCard("MEM", "${info.memUsedPct}%", textColor)
+        if (showDisk) StatCard("DISK", "${info.storageUsedPct}%", textColor)
+        if (showBat) StatCard("BAT", "${info.battery}%", textColor, "${"%.1f".format(info.batteryTemp)}°C")
     }
 }
 
 @Composable
-private fun StatCard(label: String, value: String, sub: String? = null) {
+private fun StatCard(label: String, value: String, textColor: Color, sub: String? = null) {
     Column(
         Modifier
             .background(Color(0x55FFFFFF), RoundedCornerShape(12.dp))
             .padding(horizontal = 12.dp, vertical = 8.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        Text(label, color = Color(0xAAFFFFFF), fontSize = 9.sp)
-        Text(value, color = Color.White, fontSize = 13.sp, fontWeight = FontWeight.Bold)
+        Text(label, color = textColor.copy(alpha = 0.7f), fontSize = 9.sp)
+        Text(value, color = textColor, fontSize = 13.sp, fontWeight = FontWeight.Bold)
         if (sub != null) {
-            Text(sub, color = Color(0x88FFFFFF), fontSize = 9.sp)
+            Text(sub, color = textColor.copy(alpha = 0.6f), fontSize = 9.sp)
         }
     }
 }
