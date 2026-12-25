@@ -47,4 +47,7 @@
     <string name="opt_on">あり（推奨）</string>
     <string name="opt_off">なし（ラグの可能性）</string>
     <string name="liquid_opt_warning">警告：なしにするとLiquid Glassのエフェクトと動く背景をそのまま維持しますが、端末によってはラグが発生する場合があります。</string>
+    <string name="tab_general">一般</string>
+    <string name="tab_video">ビデオ</string>
+    <string name="tab_desktop">デスクトップ</string>
 </resources>
