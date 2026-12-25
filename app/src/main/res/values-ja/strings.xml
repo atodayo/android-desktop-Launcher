@@ -61,4 +61,8 @@
     <string name="show_clock">時計</string>
     <string name="show_widget">システムウィジェット</string>
     <string name="show_login">ログイン</string>
+    <string name="clock_pos_title">ロック画面の時計の位置</string>
+    <string name="pos_top">上</string>
+    <string name="pos_center">中央</string>
+    <string name="pos_bottom">下</string>
 </resources>
