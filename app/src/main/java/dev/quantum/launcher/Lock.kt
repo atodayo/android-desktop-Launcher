@@ -2,15 +2,20 @@
 
 package dev.quantum.launcher
 
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -20,6 +25,7 @@ import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Lock
+import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -40,17 +46,11 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.cos
 import kotlin.math.sin
-import androidx.compose.foundation.layout.navigationBarsPadding
-import androidx.compose.material3.ExperimentalMaterial3Api
-import androidx.compose.foundation.layout.BoxWithConstraints
-import androidx.compose.foundation.layout.Arrangement
-import androidx.compose.ui.unit.TextUnit
-
-// ---------- ロック画面(パスワード) ----------
 
 @Composable
 fun HexAvatar() {
@@ -138,7 +138,8 @@ fun LockScreen(
     particlesOn: Boolean = false,
     season: Season = Season.SPRING,
     sysWidgetOn: Boolean = false,
-    clockColor: Color = Color(0xFFF4A6B8)
+    clockColor: Color = Color(0xFFF4A6B8),
+    clockPos: String = "center"
 ) {
     var pw by remember { mutableStateOf("") }
     var err by remember { mutableStateOf("") }
@@ -187,17 +188,55 @@ fun LockScreen(
                     LoginBlock(hasPassword, pw, { pw = it; err = "" }, err) { submit() }
                 }
             } else {
+                // 時計ブロックのアニメーション付き縦位置
+                val targetOffset = when (clockPos) {
+                    "top" -> -maxHeight.value * 0.30f
+                    "bottom" -> maxHeight.value * 0.30f
+                    else -> 0f
+                }
+                val offsetY by animateDpAsState(
+                    targetValue = targetOffset.dp,
+                    animationSpec = tween(450),
+                    label = "clockPosAnim"
+                )
                 Column(
-                    Modifier.align(Alignment.Center).padding(24.dp).imePadding(),
+                    Modifier
+                        .align(Alignment.Center)
+                        .padding(24.dp)
+                        .imePadding(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    ClockBlock(hour, minute, date, 88.sp, 30.sp, clockColor)
-                    if (sysWidgetOn) {
-                        Spacer(Modifier.height(14.dp))
-                        SystemWidget()
+                    Column(
+                        Modifier
+                            .padding(top = if (offsetY < 0.dp) offsetY else 0.dp, bottom = if (offsetY > 0.dp) offsetY else 0.dp),
+                        horizontalAlignment = Alignment.CenterHorizontally
+                    ) {
+                        ClockBlock(hour, minute, date, 88.sp, 30.sp, clockColor)
+                        if (sysWidgetOn) {
+                            Spacer(Modifier.height(14.dp))
+                            SystemWidget()
+                        }
                     }
-                    Spacer(Modifier.height(28.dp))
-                    LoginBlock(hasPassword, pw, { pw = it; err = "" }, err) { submit() }
+                    if (clockPos == "center") {
+                        Spacer(Modifier.height(28.dp))
+                        LoginBlock(hasPassword, pw, { pw = it; err = "" }, err) { submit() }
+                    }
+                }
+                if (clockPos != "center") {
+                    val loginOffset by animateDpAsState(
+                        targetValue = if (clockPos == "top") (maxHeight.value * 0.20f).dp else -(maxHeight.value * 0.20f).dp,
+                        animationSpec = tween(450),
+                        label = "loginPosAnim"
+                    )
+                    Box(
+                        Modifier
+                            .align(Alignment.Center)
+                            .padding(top = if (loginOffset > 0.dp) loginOffset else 0.dp, bottom = if (loginOffset < 0.dp) -loginOffset else 0.dp)
+                            .imePadding(),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        LoginBlock(hasPassword, pw, { pw = it; err = "" }, err) { submit() }
+                    }
                 }
             }
         }
