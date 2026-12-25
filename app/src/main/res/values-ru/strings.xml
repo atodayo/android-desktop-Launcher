@@ -53,4 +53,5 @@
     <string name="tab_video">Видео</string>
     <string name="tab_desktop">Рабочий стол</string>
     <string name="sys_widget_title">Виджет системной информации</string>
+    <string name="clock_color_title">Цвет часов на экране блокировки</string>
 </resources>
