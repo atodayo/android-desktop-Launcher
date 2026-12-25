@@ -63,4 +63,8 @@
     <string name="show_clock">Clock</string>
     <string name="show_widget">System widget</string>
     <string name="show_login">Login</string>
+    <string name="clock_pos_title">Lock screen clock position</string>
+    <string name="pos_top">Top</string>
+    <string name="pos_center">Center</string>
+    <string name="pos_bottom">Bottom</string>
 </resources>
