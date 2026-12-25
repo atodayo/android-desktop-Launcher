@@ -29,6 +29,8 @@ import androidx.compose.material.icons.filled.Settings as SettingsIcon
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.Slider
+import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -153,6 +155,16 @@ fun SettingsScreen(
     onClockColor: (Color) -> Unit,
     clockPos: String,
     onClockPos: (String) -> Unit,
+    clockSize: String,
+    onClockSize: (String) -> Unit,
+    clockRot: Float,
+    onClockRot: (Float) -> Unit,
+    showClock: Boolean,
+    onShowClock: (Boolean) -> Unit,
+    showWidget: Boolean,
+    onShowWidget: (Boolean) -> Unit,
+    showLogin: Boolean,
+    onShowLogin: (Boolean) -> Unit,
     initialTab: SettingsTab,
     onTabChanged: (SettingsTab) -> Unit,
     onMinimize: () -> Unit,
@@ -290,6 +302,35 @@ fun SettingsScreen(
                                     OptionRow(stringResource(R.string.pos_top), clockPos == "top") { onClockPos("top") }
                                     OptionRow(stringResource(R.string.pos_center), clockPos == "center") { onClockPos("center") }
                                     OptionRow(stringResource(R.string.pos_bottom), clockPos == "bottom") { onClockPos("bottom") }
+
+                                    Spacer(Modifier.height(16.dp))
+                                    SectionTitle(stringResource(R.string.clock_size_title))
+                                    OptionRow(stringResource(R.string.size_small), clockSize == "small") { onClockSize("small") }
+                                    OptionRow(stringResource(R.string.size_medium), clockSize == "medium") { onClockSize("medium") }
+                                    OptionRow(stringResource(R.string.size_large), clockSize == "large") { onClockSize("large") }
+
+                                    Spacer(Modifier.height(16.dp))
+                                    SectionTitle(stringResource(R.string.clock_rot_title))
+                                    Row(verticalAlignment = Alignment.CenterVertically) {
+                                        Slider(
+                                            value = clockRot,
+                                            onValueChange = onClockRot,
+                                            valueRange = -15f..15f,
+                                            colors = SliderDefaults.colors(
+                                                thumbColor = Color.White,
+                                                activeTrackColor = QViolet,
+                                                inactiveTrackColor = Color(0x33FFFFFF)
+                                            ),
+                                            modifier = Modifier.weight(1f)
+                                        )
+                                        Text("${clockRot.toInt()}°", color = Color.White, fontSize = 12.sp)
+                                    }
+
+                                    Spacer(Modifier.height(16.dp))
+                                    SectionTitle(stringResource(R.string.lock_show_title))
+                                    OptionRow(stringResource(R.string.show_clock), showClock) { onShowClock(!showClock) }
+                                    OptionRow(stringResource(R.string.show_widget), showWidget) { onShowWidget(!showWidget) }
+                                    OptionRow(stringResource(R.string.show_login), showLogin) { onShowLogin(!showLogin) }
                                 }
 
                                 SettingsTab.VIDEO -> {
