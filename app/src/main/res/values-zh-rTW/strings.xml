@@ -26,12 +26,12 @@
     <string name="date_format">EEE, M/d</string>
     <string name="settings_title">Atlas 設定</string>
     <string name="language">語言</string>
-    <string name="lang_system">系統預設</string>
+    <string name="lang_system">跟隨系統</string>
     <string name="open_system_settings">開啟 Android 設定</string>
     <string name="glass_title">玻璃</string>
     <string name="glass_off">關閉</string>
     <string name="glass_frosted">霧面玻璃</string>
-    <string name="glass_clear">透明玻璃</string>
+    <string name="glass_clear">液態玻璃</string>
     <string name="bg_title">背景</string>
     <string name="bg_cosmic">宇宙（預設）</string>
     <string name="bg_photo">我的照片</string>
@@ -54,6 +54,10 @@
     <string name="tab_desktop">桌面</string>
     <string name="sys_widget_title">系統資訊小工具</string>
     <string name="clock_color_title">鎖定畫面時鐘顏色</string>
+    <string name="clock_pos_title">鎖定畫面時鐘位置</string>
+    <string name="pos_top">上方</string>
+    <string name="pos_center">置中</string>
+    <string name="pos_bottom">下方</string>
     <string name="clock_size_title">時鐘大小</string>
     <string name="size_small">小</string>
     <string name="size_medium">中</string>
@@ -63,10 +67,6 @@
     <string name="show_clock">時鐘</string>
     <string name="show_widget">系統小工具</string>
     <string name="show_login">登入</string>
-    <string name="clock_pos_title">鎖定畫面時鐘位置</string>
-    <string name="pos_top">上方</string>
-    <string name="pos_center">置中</string>
-    <string name="pos_bottom">下方</string>
     <string name="sys_color_title">系統資訊顏色</string>
     <string name="login_color_title">登入顏色</string>
     <string name="clock_pos_xy_title">時鐘位置</string>
@@ -74,4 +74,9 @@
     <string name="login_pos_xy_title">登入位置</string>
     <string name="lock_edit_btn">編輯佈局</string>
     <string name="lock_edit_done">完成</string>
+    <string name="edit_clock">時鐘</string>
+    <string name="edit_sys">系統</string>
+    <string name="edit_login">登入</string>
+    <string name="saturation">飽和度</string>
+    <string name="brightness">亮度</string>
 </resources>
