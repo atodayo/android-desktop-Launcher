@@ -31,7 +31,7 @@
     <string name="glass_title">Glass</string>
     <string name="glass_off">Off</string>
     <string name="glass_frosted">Frosted glass</string>
-    <string name="glass_clear">Clear glass</string>
+    <string name="glass_clear">Liquid glass</string>
     <string name="bg_title">Background</string>
     <string name="bg_cosmic">Cosmic (default)</string>
     <string name="bg_photo">My photo</string>
@@ -54,6 +54,10 @@
     <string name="tab_desktop">Desktop</string>
     <string name="sys_widget_title">System info widget</string>
     <string name="clock_color_title">Lock screen clock color</string>
+    <string name="clock_pos_title">Lock screen clock position</string>
+    <string name="pos_top">Top</string>
+    <string name="pos_center">Center</string>
+    <string name="pos_bottom">Bottom</string>
     <string name="clock_size_title">Clock size</string>
     <string name="size_small">Small</string>
     <string name="size_medium">Medium</string>
@@ -63,10 +67,6 @@
     <string name="show_clock">Clock</string>
     <string name="show_widget">System widget</string>
     <string name="show_login">Login</string>
-    <string name="clock_pos_title">Lock screen clock position</string>
-    <string name="pos_top">Top</string>
-    <string name="pos_center">Center</string>
-    <string name="pos_bottom">Bottom</string>
     <string name="sys_color_title">System info color</string>
     <string name="login_color_title">Login color</string>
     <string name="clock_pos_xy_title">Clock position</string>
@@ -74,4 +74,9 @@
     <string name="login_pos_xy_title">Login position</string>
     <string name="lock_edit_btn">Edit layout</string>
     <string name="lock_edit_done">Done</string>
+    <string name="edit_clock">Clock</string>
+    <string name="edit_sys">System</string>
+    <string name="edit_login">Login</string>
+    <string name="saturation">Saturation</string>
+    <string name="brightness">Brightness</string>
 </resources>
