@@ -124,10 +124,10 @@ private fun OptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
-enum class SettingsTab(val label: String) {
-    GENERAL("一般"),
-    VIDEO("ビデオ"),
-    DESKTOP("デスクトップ")
+enum class SettingsTab(val labelRes: Int) {
+    GENERAL(R.string.tab_general),
+    VIDEO(R.string.tab_video),
+    DESKTOP(R.string.tab_desktop)
 }
 
 @Composable
@@ -240,7 +240,7 @@ fun SettingsScreen(
                                     verticalAlignment = Alignment.CenterVertically
                                 ) {
                                     Text(
-                                        t.label,
+                                        stringResource(t.labelRes),
                                         color = if (selected) Color.White else Color(0xCCFFFFFF),
                                         fontSize = 13.sp,
                                         fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
