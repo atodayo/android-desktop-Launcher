@@ -132,7 +132,8 @@ fun LockScreen(
     lang: String,
     onLang: (String) -> Unit,
     particlesOn: Boolean = false,
-    season: Season = Season.SPRING
+    season: Season = Season.SPRING,
+    sysWidgetOn: Boolean = false
 ) {
     var pw by remember { mutableStateOf("") }
     var err by remember { mutableStateOf("") }
@@ -166,22 +167,32 @@ fun LockScreen(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val wide = maxWidth > maxHeight
             if (wide) {
-                // 横画面: 時計が左、ログインが右
+                // 横画面: 時計＋ウィジェットが左、ログインが右
                 Row(
                     Modifier.align(Alignment.Center).padding(24.dp).imePadding(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(56.dp)
                 ) {
-                    ClockBlock(hour, minute, date, 76.sp, 28.sp)
+                    Column(horizontalAlignment = Alignment.CenterHorizontally) {
+                        ClockBlock(hour, minute, date, 76.sp, 28.sp)
+                        if (sysWidgetOn) {
+                            Spacer(Modifier.height(16.dp))
+                            SystemWidget()
+                        }
+                    }
                     LoginBlock(hasPassword, pw, { pw = it; err = "" }, err) { submit() }
                 }
             } else {
-                // 縦画面: 時計が上、ログインが下
+                // 縦画面: 時計＋ウィジェットが上、ログインが下
                 Column(
                     Modifier.align(Alignment.Center).padding(24.dp).imePadding(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
                     ClockBlock(hour, minute, date, 88.sp, 30.sp)
+                    if (sysWidgetOn) {
+                        Spacer(Modifier.height(14.dp))
+                        SystemWidget()
+                    }
                     Spacer(Modifier.height(28.dp))
                     LoginBlock(hasPassword, pw, { pw = it; err = "" }, err) { submit() }
                 }
