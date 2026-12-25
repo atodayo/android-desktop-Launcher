@@ -53,9 +53,30 @@ class Store(ctx: Context) {
     fun clockColor(): Int = sp.getInt("clock_color", 0xFFF4A6B8.toInt())
     fun setClockColor(argb: Int) { sp.edit().putInt("clock_color", argb).apply() }
 
-    // ロック画面 時計の配置（top / center / bottom）
     fun clockPos(): String = sp.getString("clock_pos", "center") ?: "center"
     fun setClockPos(pos: String) { sp.edit().putString("clock_pos", pos).apply() }
+
+    // 自由配置（0f..1f）
+    fun clockX(): Float = sp.getFloat("clock_x", 0.5f)
+    fun setClockX(x: Float) { sp.edit().putFloat("clock_x", x).apply() }
+    fun clockY(): Float = sp.getFloat("clock_y", 0.35f)
+    fun setClockY(y: Float) { sp.edit().putFloat("clock_y", y).apply() }
+
+    // 時計サイズ（small / medium / large）
+    fun clockSize(): String = sp.getString("clock_size", "medium") ?: "medium"
+    fun setClockSize(s: String) { sp.edit().putString("clock_size", s).apply() }
+
+    // 回転（度）
+    fun clockRot(): Float = sp.getFloat("clock_rot", 0f)
+    fun setClockRot(r: Float) { sp.edit().putFloat("clock_rot", r).apply() }
+
+    // 要素表示
+    fun showClock(): Boolean = sp.getBoolean("show_clock", true)
+    fun setShowClock(on: Boolean) { sp.edit().putBoolean("show_clock", on).apply() }
+    fun showWidget(): Boolean = sp.getBoolean("show_widget", true)
+    fun setShowWidget(on: Boolean) { sp.edit().putBoolean("show_widget", on).apply() }
+    fun showLogin(): Boolean = sp.getBoolean("show_login", true)
+    fun setShowLogin(on: Boolean) { sp.edit().putBoolean("show_login", on).apply() }
 
     fun liquidOptimized(): Boolean = sp.getBoolean("liquid_opt", true)
     fun setLiquidOptimized(on: Boolean) { sp.edit().putBoolean("liquid_opt", on).apply() }
