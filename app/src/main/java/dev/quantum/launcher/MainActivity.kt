@@ -98,6 +98,7 @@ class MainActivity : ComponentActivity() {
         if (hasFocus) hideStatusBar()
     }
 
+    /** 端末の時計・電池・通知のアイコン(ステータスバー)をかくす。上からスワイプすると、ちょっとだけ出るよ */
     private fun hideStatusBar() {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -109,6 +110,7 @@ enum class Mode { Home, Search, Panel, Power, Sleep, Restart, Lock, Settings }
 
 private const val MAX_DOCK = 12
 
+/** どの画面か: 0=ロック 1=スリープ 2=再起動 3=ホーム(パネルやメニューもふくむ) */
 private fun screenOf(m: Mode): Int = when (m) {
     Mode.Lock -> 0
     Mode.Sleep -> 1
@@ -161,6 +163,7 @@ fun QuantumApp(tick: Int) {
     var liquidOpt by remember { mutableStateOf(store.liquidOptimized()) }
     var particlesOn by remember { mutableStateOf(store.particlesOn()) }
     var season by remember { mutableStateOf(Season.fromTag(store.season())) }
+    var sysWidgetOn by remember { mutableStateOf(store.sysWidgetOn()) }
     var rootSize by remember { mutableStateOf(IntSize.Zero) }
     var lastSettingsTab by remember { mutableStateOf(SettingsTab.GENERAL) }
     val clock = rememberCosmicClock()
@@ -313,7 +316,8 @@ fun QuantumApp(tick: Int) {
                     lang = lang,
                     onLang = { changeLang(it) },
                     particlesOn = particlesOn,
-                    season = season
+                    season = season,
+                    sysWidgetOn = sysWidgetOn
                 )
                 1 -> SleepScreen(onWake = { mode = Mode.Home })
                 2 -> RestartScreen(onDone = { Session.unlocked = false; mode = Mode.Lock })
@@ -410,6 +414,11 @@ fun QuantumApp(tick: Int) {
                             onSeason = {
                                 season = it
                                 store.setSeason(it.tag)
+                            },
+                            sysWidgetOn = sysWidgetOn,
+                            onSysWidgetOn = {
+                                sysWidgetOn = it
+                                store.setSysWidgetOn(it)
                             },
                             initialTab = lastSettingsTab,
                             onTabChanged = { lastSettingsTab = it },
