@@ -22,6 +22,7 @@ import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
@@ -489,6 +490,7 @@ fun AppGridCell(
     val shape = RoundedCornerShape(12.dp)
     Column(
         Modifier
+            .fillMaxWidth()
             .clip(shape)
             .background(if (selected) Color(0x22FFFFFF) else Color.Transparent)
             .border(
@@ -500,15 +502,16 @@ fun AppGridCell(
             .padding(vertical = 8.dp, horizontal = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
-        AppIcon(app.pkg, 40.dp)
+        AppIcon(app.pkg, 38.dp)
         Spacer(Modifier.height(5.dp))
         Text(
             app.label,
             color = Color.White,
-            fontSize = 10.sp,
+            fontSize = 9.5.sp,
             maxLines = 1,
             overflow = TextOverflow.Ellipsis,
-            textAlign = TextAlign.Center
+            textAlign = TextAlign.Center,
+            modifier = Modifier.fillMaxWidth()
         )
     }
 }
@@ -532,19 +535,25 @@ fun SearchScreen(
         if (q.isBlank()) apps else apps.filter { it.label.contains(q.trim(), ignoreCase = true) }
     }
 
+    // 背景は完全に透明にして、ウィンドウだけ中央に出す（タスクバーを見えるように）
     Box(
         Modifier
             .fillMaxSize()
-            .background(Color(0x66000000))
-            .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose),
+            .padding(bottom = 80.dp), // タスクバー分あける
         contentAlignment = Alignment.Center
     ) {
+        // ウィンドウ外をタップしたら閉じる
+        Box(
+            Modifier
+                .fillMaxSize()
+                .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null, onClick = onClose)
+        )
         GlassBox(
             Modifier
                 .padding(horizontal = 24.dp)
-                .widthIn(max = 480.dp)
-                .fillMaxWidth(0.86f)
-                .height(480.dp)
+                .widthIn(max = 440.dp)
+                .fillMaxWidth(0.82f)
+                .height(420.dp)
                 .clickable(interactionSource = remember { MutableInteractionSource() }, indication = null) {},
             RoundedCornerShape(22.dp),
             offFill = Color(0xF0161520),
@@ -565,15 +574,16 @@ fun SearchScreen(
 
                 Spacer(Modifier.height(10.dp))
 
-                // グリッド
+                // グリッド（5列均等）
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(5),
-                    modifier = Modifier.weight(1f),
-                    horizontalArrangement = Arrangement.spacedBy(4.dp),
-                    verticalArrangement = Arrangement.spacedBy(4.dp)
+                    modifier = Modifier.weight(1f).fillMaxWidth(),
+                    contentPadding = PaddingValues(0.dp),
+                    horizontalArrangement = Arrangement.spacedBy(2.dp),
+                    verticalArrangement = Arrangement.spacedBy(2.dp)
                 ) {
                     items(list, key = { it.pkg }) { app ->
-                        Box {
+                        Box(Modifier.fillMaxWidth()) {
                             AppGridCell(
                                 app = app,
                                 selected = menuFor == app.pkg,
