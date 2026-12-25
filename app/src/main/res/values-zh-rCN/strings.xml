@@ -61,4 +61,8 @@
     <string name="show_clock">时钟</string>
     <string name="show_widget">系统小组件</string>
     <string name="show_login">登录</string>
+    <string name="clock_pos_title">锁屏时钟位置</string>
+    <string name="pos_top">顶部</string>
+    <string name="pos_center">居中</string>
+    <string name="pos_bottom">底部</string>
 </resources>
