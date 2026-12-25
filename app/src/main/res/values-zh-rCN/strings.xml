@@ -65,4 +65,11 @@
     <string name="pos_top">顶部</string>
     <string name="pos_center">居中</string>
     <string name="pos_bottom">底部</string>
+    <string name="sys_color_title">系统信息颜色</string>
+    <string name="login_color_title">登录颜色</string>
+    <string name="clock_pos_xy_title">时钟位置</string>
+    <string name="sys_pos_xy_title">系统信息位置</string>
+    <string name="login_pos_xy_title">登录位置</string>
+    <string name="lock_edit_btn">编辑布局</string>
+    <string name="lock_edit_done">完成</string>
 </resources>
