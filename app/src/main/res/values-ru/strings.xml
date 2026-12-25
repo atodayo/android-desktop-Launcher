@@ -31,7 +31,7 @@
     <string name="glass_title">Стекло</string>
     <string name="glass_off">Выкл.</string>
     <string name="glass_frosted">Матовое стекло</string>
-    <string name="glass_clear">Прозрачное стекло</string>
+    <string name="glass_clear">Жидкое стекло</string>
     <string name="bg_title">Фон</string>
     <string name="bg_cosmic">Космос (по умолчанию)</string>
     <string name="bg_photo">Моё фото</string>
@@ -45,15 +45,19 @@
     <string name="season_summer">Лето</string>
     <string name="season_autumn">Осень</string>
     <string name="season_winter">Зима</string>
-    <string name="liquid_opt_title">Оптимизация Liquid Glass</string>
+    <string name="liquid_opt_title">Оптимизация жидкого стекла</string>
     <string name="opt_on">Вкл. (рекомендуется)</string>
     <string name="opt_off">Выкл. (возможны лаги)</string>
-    <string name="liquid_opt_warning">Внимание: при отключении сохраняется полный эффект Liquid Glass и анимированный фон, но возможны лаги в зависимости от устройства.</string>
+    <string name="liquid_opt_warning">Внимание: при отключении сохраняется полный эффект жидкого стекла и анимированный фон, но возможны лаги в зависимости от устройства.</string>
     <string name="tab_general">Общие</string>
     <string name="tab_video">Видео</string>
     <string name="tab_desktop">Рабочий стол</string>
     <string name="sys_widget_title">Виджет системной информации</string>
     <string name="clock_color_title">Цвет часов на экране блокировки</string>
+    <string name="clock_pos_title">Положение часов на экране блокировки</string>
+    <string name="pos_top">Сверху</string>
+    <string name="pos_center">По центру</string>
+    <string name="pos_bottom">Снизу</string>
     <string name="clock_size_title">Размер часов</string>
     <string name="size_small">Маленький</string>
     <string name="size_medium">Средний</string>
@@ -63,10 +67,6 @@
     <string name="show_clock">Часы</string>
     <string name="show_widget">Системный виджет</string>
     <string name="show_login">Вход</string>
-    <string name="clock_pos_title">Положение часов на экране блокировки</string>
-    <string name="pos_top">Сверху</string>
-    <string name="pos_center">По центру</string>
-    <string name="pos_bottom">Снизу</string>
     <string name="sys_color_title">Цвет системной информации</string>
     <string name="login_color_title">Цвет входа</string>
     <string name="clock_pos_xy_title">Положение часов</string>
@@ -74,4 +74,9 @@
     <string name="login_pos_xy_title">Положение входа</string>
     <string name="lock_edit_btn">Изменить макет</string>
     <string name="lock_edit_done">Готово</string>
+    <string name="edit_clock">Часы</string>
+    <string name="edit_sys">Система</string>
+    <string name="edit_login">Вход</string>
+    <string name="saturation">Насыщенность</string>
+    <string name="brightness">Яркость</string>
 </resources>
