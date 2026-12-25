@@ -1,13 +1,10 @@
 package dev.quantum.launcher
 
 import android.os.Build
-import android.provider.Settings
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -25,10 +22,10 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.CropSquare
 import androidx.compose.material.icons.filled.Language
 import androidx.compose.material.icons.filled.Remove
 import androidx.compose.material.icons.filled.Settings as SettingsIcon
-import androidx.compose.material.icons.filled.CropSquare
 import androidx.compose.material3.DropdownMenu
 import androidx.compose.material3.DropdownMenuItem
 import androidx.compose.material3.IconButton
@@ -43,7 +40,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.Dp
@@ -151,17 +148,23 @@ fun SettingsScreen(
     onSeason: (Season) -> Unit,
     onClose: () -> Unit
 ) {
-    val ctx = LocalContext.current
     BackHandler(onBack = onClose)
 
     var tab by remember { mutableStateOf(SettingsTab.GENERAL) }
     var maximized by remember { mutableStateOf(false) }
-    var width by remember { mutableStateOf(560.dp) }
-    var height by remember { mutableStateOf(560.dp) }
 
-    // 最大化時以外のウィンドウサイズ
-    val winW: Dp = if (maximized) 1200.dp else width
-    val winH: Dp = if (maximized) 900.dp else height
+    // ウィンドウサイズ（dp）
+    var width by remember { mutableStateOf(560.dp) }
+    var height by remember { mutableStateOf(540.dp) }
+    val dens = LocalDensity.current
+
+    val minW = 380.dp
+    val minH = 340.dp
+    val maxW = 1100.dp
+    val maxH = 850.dp
+
+    val winW: Dp = if (maximized) maxW else width.coerceIn(minW, maxW)
+    val winH: Dp = if (maximized) maxH else height.coerceIn(minH, maxH)
 
     Box(
         Modifier
@@ -170,151 +173,199 @@ fun SettingsScreen(
             .clickable(onClick = onClose),
         contentAlignment = Alignment.Center
     ) {
-        GlassBox(
-            Modifier
-                .width(winW)
-                .height(winH)
-                .clickable(enabled = false) {},
-            RoundedCornerShape(16.dp),
-            offFill = Color(0xF2090912),
-            extraDim = Color(0x66000000)
-        ) {
-            Column(Modifier.fillMaxSize()) {
-                // タイトルバー
-                Row(
-                    Modifier
-                        .fillMaxWidth()
-                        .background(Color(0x22000000))
-                        .padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    QIcon(Icons.Filled.SettingsIcon, 16.dp)
-                    Spacer(Modifier.width(8.dp))
-                    Text(
-                        stringResource(R.string.settings_title),
-                        color = Color.White,
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        modifier = Modifier.weight(1f)
-                    )
-                    // − □ ×
-                    IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
-                        QIcon(Icons.Filled.Remove, 16.dp)
-                    }
-                    IconButton(
-                        onClick = { maximized = !maximized },
-                        modifier = Modifier.size(32.dp)
-                    ) {
-                        QIcon(Icons.Filled.CropSquare, 14.dp)
-                    }
-                    IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
-                        QIcon(Icons.Filled.Close, 16.dp)
-                    }
-                }
-
-                // 本体：左カテゴリ＋右内容
-                Row(Modifier.fillMaxSize()) {
-                    // 左カテゴリ
-                    Column(
+        Box {
+            GlassBox(
+                Modifier
+                    .width(winW)
+                    .height(winH)
+                    .clickable(enabled = false) {},
+                RoundedCornerShape(16.dp),
+                offFill = Color(0xF2090912),
+                extraDim = Color(0x66000000)
+            ) {
+                Column(Modifier.fillMaxSize()) {
+                    // タイトルバー
+                    Row(
                         Modifier
-                            .width(150.dp)
-                            .fillMaxHeight()
-                            .background(Color(0x11000000))
-                            .padding(vertical = 8.dp)
+                            .fillMaxWidth()
+                            .background(Color(0x22000000))
+                            .padding(start = 14.dp, end = 6.dp, top = 4.dp, bottom = 4.dp),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        SettingsTab.values().forEach { t ->
-                            val selected = t == tab
-                            Row(
-                                Modifier
-                                    .fillMaxWidth()
-                                    .clickable { tab = t }
-                                    .background(if (selected) Color(0x33FFFFFF) else Color.Transparent)
-                                    .padding(horizontal = 12.dp, vertical = 10.dp),
-                                verticalAlignment = Alignment.CenterVertically
-                            ) {
-                                Text(
-                                    t.label,
-                                    color = if (selected) Color.White else Color(0xCCFFFFFF),
-                                    fontSize = 13.sp,
-                                    fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
-                                )
-                            }
-                        }
-                    }
-
-                    // 区切り線
-                    Box(
-                        Modifier
-                            .width(1.dp)
-                            .fillMaxHeight()
-                            .background(Color(0x22FFFFFF))
-                    )
-
-                    // 右内容
-                    Column(
-                        Modifier
-                            .weight(1f)
-                            .fillMaxHeight()
-                            .verticalScroll(rememberScrollState())
-                            .padding(16.dp)
-                    ) {
-                        when (tab) {
-                            SettingsTab.GENERAL -> {
-                                SectionTitle(stringResource(R.string.language))
-                                LANGS.forEach { tag ->
-                                    OptionRow(langName(tag), tag == currentLang) { onLang(tag) }
-                                }
-                            }
-
-                            SettingsTab.VIDEO -> {
-                                SectionTitle(stringResource(R.string.bg_title))
-                                OptionRow(stringResource(R.string.bg_cosmic), bgMode == "cosmic") { onBgMode("cosmic") }
-                                OptionRow(stringResource(R.string.bg_photo), bgMode == "image") { onBgMode("image") }
-                                OptionRow(stringResource(R.string.bg_pick), false) { onPickImage() }
-                                OptionRow(stringResource(R.string.bg_video), bgMode == "video") { onBgMode("video") }
-                                OptionRow(stringResource(R.string.bg_pick_video), false) { onPickVideo() }
-
-                                Spacer(Modifier.height(16.dp))
-                                SectionTitle(stringResource(R.string.effects_title))
-                                OptionRow(stringResource(R.string.effects_on), particlesOn) { onParticlesOn(true) }
-                                OptionRow(stringResource(R.string.effects_off), !particlesOn) { onParticlesOn(false) }
-                                if (particlesOn) {
-                                    Season.values().forEach { s ->
-                                        OptionRow(seasonName(s), s == season) { onSeason(s) }
-                                    }
-                                }
-                            }
-
-                            SettingsTab.DESKTOP -> {
-                                SectionTitle(stringResource(R.string.glass_title))
-                                GlassStyle.values().forEach { g ->
-                                    OptionRow(glassName(g), g == glass) { onGlass(g) }
-                                }
-                                if (glass == GlassStyle.Clear) {
-                                    Spacer(Modifier.height(8.dp))
-                                    SectionTitle(stringResource(R.string.liquid_opt_title))
-                                    OptionRow(stringResource(R.string.opt_on), liquidOpt) { onLiquidOpt(true) }
-                                    OptionRow(stringResource(R.string.opt_off), !liquidOpt) { onLiquidOpt(false) }
-                                    if (!liquidOpt) {
-                                        Text(
-                                            stringResource(R.string.liquid_opt_warning),
-                                            color = Color(0xFFFFB86B),
-                                            fontSize = 11.sp,
-                                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                                        )
-                                    }
-                                }
-                            }
-                        }
-
-                        Spacer(Modifier.height(24.dp))
+                        QIcon(Icons.Filled.SettingsIcon, 16.dp)
+                        Spacer(Modifier.width(8.dp))
                         Text(
-                            "API " + Build.VERSION.SDK_INT + " / liquid: " + GlassDiag.liquid + " / video: " + GlassDiag.video,
-                            color = Color(0x99FFFFFF), fontSize = 10.sp,
-                            modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            stringResource(R.string.settings_title),
+                            color = Color.White,
+                            fontSize = 13.sp,
+                            fontWeight = FontWeight.SemiBold,
+                            modifier = Modifier.weight(1f)
                         )
+                        // − □ ×
+                        IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
+                            QIcon(Icons.Filled.Remove, 16.dp)
+                        }
+                        IconButton(
+                            onClick = { maximized = !maximized },
+                            modifier = Modifier.size(32.dp)
+                        ) {
+                            QIcon(Icons.Filled.CropSquare, 14.dp)
+                        }
+                        IconButton(onClick = onClose, modifier = Modifier.size(32.dp)) {
+                            QIcon(Icons.Filled.Close, 16.dp)
+                        }
+                    }
+
+                    // 本体
+                    Row(Modifier.fillMaxSize()) {
+                        // 左カテゴリ
+                        Column(
+                            Modifier
+                                .width(150.dp)
+                                .fillMaxHeight()
+                                .background(Color(0x11000000))
+                                .padding(vertical = 8.dp)
+                        ) {
+                            SettingsTab.values().forEach { t ->
+                                val selected = t == tab
+                                Row(
+                                    Modifier
+                                        .fillMaxWidth()
+                                        .clickable { tab = t }
+                                        .background(if (selected) Color(0x33FFFFFF) else Color.Transparent)
+                                        .padding(horizontal = 12.dp, vertical = 10.dp),
+                                    verticalAlignment = Alignment.CenterVertically
+                                ) {
+                                    Text(
+                                        t.label,
+                                        color = if (selected) Color.White else Color(0xCCFFFFFF),
+                                        fontSize = 13.sp,
+                                        fontWeight = if (selected) FontWeight.SemiBold else FontWeight.Normal
+                                    )
+                                }
+                            }
+                        }
+
+                        Box(
+                            Modifier
+                                .width(1.dp)
+                                .fillMaxHeight()
+                                .background(Color(0x22FFFFFF))
+                        )
+
+                        // 右内容
+                        Column(
+                            Modifier
+                                .weight(1f)
+                                .fillMaxHeight()
+                                .verticalScroll(rememberScrollState())
+                                .padding(16.dp)
+                        ) {
+                            when (tab) {
+                                SettingsTab.GENERAL -> {
+                                    SectionTitle(stringResource(R.string.language))
+                                    LANGS.forEach { tag ->
+                                        OptionRow(langName(tag), tag == currentLang) { onLang(tag) }
+                                    }
+                                }
+
+                                SettingsTab.VIDEO -> {
+                                    SectionTitle(stringResource(R.string.bg_title))
+                                    OptionRow(stringResource(R.string.bg_cosmic), bgMode == "cosmic") { onBgMode("cosmic") }
+                                    OptionRow(stringResource(R.string.bg_photo), bgMode == "image") { onBgMode("image") }
+                                    OptionRow(stringResource(R.string.bg_pick), false) { onPickImage() }
+                                    OptionRow(stringResource(R.string.bg_video), bgMode == "video") { onBgMode("video") }
+                                    OptionRow(stringResource(R.string.bg_pick_video), false) { onPickVideo() }
+
+                                    Spacer(Modifier.height(16.dp))
+                                    SectionTitle(stringResource(R.string.effects_title))
+                                    OptionRow(stringResource(R.string.effects_on), particlesOn) { onParticlesOn(true) }
+                                    OptionRow(stringResource(R.string.effects_off), !particlesOn) { onParticlesOn(false) }
+                                    if (particlesOn) {
+                                        Season.values().forEach { s ->
+                                            OptionRow(seasonName(s), s == season) { onSeason(s) }
+                                        }
+                                    }
+                                }
+
+                                SettingsTab.DESKTOP -> {
+                                    SectionTitle(stringResource(R.string.glass_title))
+                                    GlassStyle.values().forEach { g ->
+                                        OptionRow(glassName(g), g == glass) { onGlass(g) }
+                                    }
+                                    if (glass == GlassStyle.Clear) {
+                                        Spacer(Modifier.height(8.dp))
+                                        SectionTitle(stringResource(R.string.liquid_opt_title))
+                                        OptionRow(stringResource(R.string.opt_on), liquidOpt) { onLiquidOpt(true) }
+                                        OptionRow(stringResource(R.string.opt_off), !liquidOpt) { onLiquidOpt(false) }
+                                        if (!liquidOpt) {
+                                            Text(
+                                                stringResource(R.string.liquid_opt_warning),
+                                                color = Color(0xFFFFB86B),
+                                                fontSize = 11.sp,
+                                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                                            )
+                                        }
+                                    }
+                                }
+                            }
+
+                            Spacer(Modifier.height(24.dp))
+                            Text(
+                                "API " + Build.VERSION.SDK_INT + " / liquid: " + GlassDiag.liquid + " / video: " + GlassDiag.video,
+                                color = Color(0x99FFFFFF), fontSize = 10.sp,
+                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
+                            )
+                        }
                     }
                 }
+            }
+
+            // ドラッグでリサイズ（最大化中は無効）
+            if (!maximized) {
+                // 右端
+                Box(
+                    Modifier
+                        .align(Alignment.CenterEnd)
+                        .fillMaxHeight()
+                        .width(10.dp)
+                        .pointerInput(Unit) {
+                            detectDragGestures { change, dragAmount ->
+                                change.consume()
+                                val deltaDp = with(dens) { dragAmount.x.toDp() }
+                                width = (width + deltaDp).coerceIn(minW, maxW)
+                            }
+                        }
+                )
+                // 下端
+                Box(
+                    Modifier
+                        .align(Alignment.BottomCenter)
+                        .fillMaxWidth()
+                        .height(10.dp)
+                        .pointerInput(Unit) {
+                            detectDragGestures { change, dragAmount ->
+                                change.consume()
+                                val deltaDp = with(dens) { dragAmount.y.toDp() }
+                                height = (height + deltaDp).coerceIn(minH, maxH)
+                            }
+                        }
+                )
+                // 右下角
+                Box(
+                    Modifier
+                        .align(Alignment.BottomEnd)
+                        .size(16.dp)
+                        .pointerInput(Unit) {
+                            detectDragGestures { change, dragAmount ->
+                                change.consume()
+                                val dx = with(dens) { dragAmount.x.toDp() }
+                                val dy = with(dens) { dragAmount.y.toDp() }
+                                width = (width + dx).coerceIn(minW, maxW)
+                                height = (height + dy).coerceIn(minH, maxH)
+                            }
+                        }
+                )
             }
         }
     }
