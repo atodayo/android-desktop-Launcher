@@ -438,7 +438,6 @@ fun QuantumApp(tick: Int) {
                         exit = fadeOut(tween(160)) + slideOutHorizontally(tween(200)) { it / 8 }
                     ) {
                         SettingsScreen(
-                        SettingsScreen(
                             currentLang = lang,
                             onLang = { changeLang(it) },
                             glass = glass,
