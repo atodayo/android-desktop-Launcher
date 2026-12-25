@@ -2,9 +2,14 @@
 
 package dev.quantum.launcher
 
+import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.animateDpAsState
 import androidx.compose.animation.core.tween
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.scaleIn
+import androidx.compose.animation.scaleOut
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -20,6 +25,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
@@ -36,7 +42,9 @@ import androidx.compose.material3.IconButton
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateMapOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.rememberUpdatedState
@@ -47,17 +55,25 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.TransformOrigin
 import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.input.pointer.pointerInput
+import androidx.compose.ui.layout.onGloballyPositioned
+import androidx.compose.ui.layout.onSizeChanged
+import androidx.compose.ui.layout.positionInParent
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.style.TextAlign
+import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.TextUnit
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.delay
 import kotlin.math.cos
 import kotlin.math.sin
 
@@ -182,6 +198,8 @@ fun LockScreen(
     var err by remember { mutableStateOf("") }
     var editMode by remember { mutableStateOf(false) }
     var editingBlock by remember { mutableStateOf("clock") }
+    var panelVisible by remember { mutableStateOf(false) }
+
     val tooShort = stringResource(R.string.pw_too_short)
     val wrongPw = stringResource(R.string.pw_wrong)
 
@@ -212,11 +230,14 @@ fun LockScreen(
         else -> 30.sp
     }
 
-    val editPanelOffset by animateDpAsState(
-        targetValue = if (editMode) 0.dp else 400.dp,
-        animationSpec = tween(350),
-        label = "editPanelSlide"
-    )
+    LaunchedEffect(editMode) {
+        if (editMode) {
+            panelVisible = true
+        } else {
+            delay(220)
+            panelVisible = false
+        }
+    }
 
     Box(Modifier.fillMaxSize()) {
         LocalBackdrop.current?.let { BackdropLayer(it) }
@@ -314,44 +335,66 @@ fun LockScreen(
             }
         }
 
-        Box(
-            Modifier
-                .align(Alignment.CenterEnd)
-                .padding(end = 16.dp, bottom = 80.dp)
-                .graphicsLayer { translationX = editPanelOffset.value * density }
-        ) {
-            if (editMode) {
+        if (panelVisible) {
+            AnimatedVisibility(
+                visible = editMode,
+                enter = fadeIn(tween(240)) +
+                    scaleIn(tween(280), initialScale = 0.94f, transformOrigin = TransformOrigin(1f, 0.5f)),
+                exit = fadeOut(tween(180)) +
+                    scaleOut(tween(200), targetScale = 0.94f, transformOrigin = TransformOrigin(1f, 0.5f))
+            ) {
                 Column(
                     Modifier
+                        .align(Alignment.CenterEnd)
+                        .padding(end = 16.dp, bottom = 80.dp)
                         .background(Color(0xCC000000), RoundedCornerShape(16.dp))
                         .padding(12.dp)
                         .width(280.dp)
                         .verticalScroll(rememberScrollState())
                 ) {
-                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
-                        listOf(
-                            "clock" to stringResource(R.string.show_clock),
-                            "sys" to stringResource(R.string.show_widget),
-                            "login" to stringResource(R.string.show_login)
-                        ).forEach { (k, label) ->
-                            val sel = editingBlock == k
-                            val bg by animateColorAsState(
-                                targetValue = if (sel) Color(0x55FFFFFF) else Color.Transparent,
-                                animationSpec = tween(200),
-                                label = "tabBg"
-                            )
-                            Text(
-                                label,
-                                color = if (sel) Color.White else Color(0xAAFFFFFF),
-                                fontSize = 12.sp,
-                                modifier = Modifier
-                                    .clickable { editingBlock = k }
-                                    .background(bg, RoundedCornerShape(8.dp))
-                                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                    val tabs = listOf(
+                        "clock" to stringResource(R.string.edit_clock),
+                        "sys" to stringResource(R.string.edit_sys),
+                        "login" to stringResource(R.string.edit_login)
+                    )
+                    val tabWidths = remember { mutableStateMapOf<String, Dp>() }
+                    val tabPositions = remember { mutableStateMapOf<String, Dp>() }
+                    val dens = LocalDensity.current
+
+                    Box(Modifier.fillMaxWidth()) {
+                        val targetX = tabPositions[editingBlock] ?: 0.dp
+                        val targetW = tabWidths[editingBlock] ?: 0.dp
+                        val animX by animateDpAsState(targetValue = targetX, animationSpec = tween(220), label = "tabX")
+                        val animW by animateDpAsState(targetValue = targetW, animationSpec = tween(220), label = "tabW")
+                        if (targetW > 0.dp) {
+                            Box(
+                                Modifier
+                                    .offset(x = animX)
+                                    .width(animW)
+                                    .height(28.dp)
+                                    .background(Color(0x55FFFFFF), RoundedCornerShape(8.dp))
                             )
                         }
+                        Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                            tabs.forEach { (k, label) ->
+                                Text(
+                                    label,
+                                    color = if (editingBlock == k) Color.White else Color(0xAAFFFFFF),
+                                    fontSize = 12.sp,
+                                    modifier = Modifier
+                                        .onGloballyPositioned { coords ->
+                                            tabWidths[k] = with(dens) { coords.size.width.toDp() }
+                                            tabPositions[k] = with(dens) { coords.positionInParent().x.toDp() }
+                                        }
+                                        .clickable { editingBlock = k }
+                                        .padding(horizontal = 8.dp, vertical = 6.dp)
+                                )
+                            }
+                        }
                     }
+
                     Spacer(Modifier.height(8.dp))
+
                     when (editingBlock) {
                         "clock" -> {
                             MiniColorPicker(clockColor, onClockColor)
@@ -389,7 +432,7 @@ fun LockScreen(
                                             .background(bg, RoundedCornerShape(8.dp))
                                             .clickable { onClockSize(key) }
                                             .padding(vertical = 6.dp),
-                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                        textAlign = TextAlign.Center
                                     )
                                 }
                             }
