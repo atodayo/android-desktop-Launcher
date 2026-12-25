@@ -63,7 +63,7 @@ class Store(ctx: Context) {
     // 各ブロックの位置（-255..255、0が中央）
     fun clockX(): Int = sp.getInt("clock_x", 0)
     fun setClockX(x: Int) { sp.edit().putInt("clock_x", x).apply() }
-    fun clockY(): Int = sp.getInt("clock_y", 0)
+    fun clockY(): Int = sp.getInt("clock_y", -120)
     fun setClockY(y: Int) { sp.edit().putInt("clock_y", y).apply() }
 
     fun sysX(): Int = sp.getInt("sys_x", 0)
