@@ -52,4 +52,5 @@
     <string name="tab_general">一般</string>
     <string name="tab_video">影片</string>
     <string name="tab_desktop">桌面</string>
+    <string name="sys_widget_title">系統資訊小工具</string>
 </resources>
