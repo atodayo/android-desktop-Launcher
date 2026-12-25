@@ -52,4 +52,5 @@
     <string name="tab_general">Общие</string>
     <string name="tab_video">Видео</string>
     <string name="tab_desktop">Рабочий стол</string>
+    <string name="sys_widget_title">Виджет системной информации</string>
 </resources>
