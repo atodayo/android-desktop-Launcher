@@ -52,4 +52,5 @@
     <string name="tab_general">General</string>
     <string name="tab_video">Video</string>
     <string name="tab_desktop">Desktop</string>
+    <string name="sys_widget_title">System info widget</string>
 </resources>
