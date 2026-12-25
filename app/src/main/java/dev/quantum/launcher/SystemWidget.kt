@@ -10,18 +10,13 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
-import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxWidth
-import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
-import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
@@ -32,32 +27,36 @@ import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.withContext
 import java.io.File
 
 private data class SysInfo(
-    val cpu: Int,
-    val memUsedPct: Int,
-    val storageUsedPct: Int,
-    val battery: Int,
-    val batteryTemp: Float
+    val cpu: Int? = null,
+    val memUsedPct: Int = 0,
+    val storageUsedPct: Int = 0,
+    val battery: Int = 0,
+    val batteryTemp: Float = 0f
 )
 
-private fun readCpuUsage(): Int {
+private data class CpuSample(val total: Long, val idle: Long)
+
+private fun sampleCpu(): CpuSample? {
     return runCatching {
-        val lines1 = File("/proc/stat").readLines()
-        val cpu1 = lines1.firstOrNull { it.startsWith("cpu ") }?.split(" ")?.filter { it.isNotBlank() }?.drop(1)?.mapNotNull { it.toLongOrNull() } ?: return 0
-        Thread.sleep(120)
-        val lines2 = File("/proc/stat").readLines()
-        val cpu2 = lines2.firstOrNull { it.startsWith("cpu ") }?.split(" ")?.filter { it.isNotBlank() }?.drop(1)?.mapNotNull { it.toLongOrNull() } ?: return 0
-        val idle1 = cpu1.getOrNull(3) ?: 0
-        val idle2 = cpu2.getOrNull(3) ?: 0
-        val total1 = cpu1.sum()
-        val total2 = cpu2.sum()
-        val dTotal = (total2 - total1).coerceAtLeast(1)
-        val dIdle = idle2 - idle1
-        ((dTotal - dIdle) * 100 / dTotal).toInt().coerceIn(0, 100)
-    }.getOrDefault(0)
+        val line = File("/proc/stat").readLines().firstOrNull { it.startsWith("cpu ") } ?: return null
+        val nums = line.split(" ").filter { it.isNotBlank() }.drop(1).mapNotNull { it.toLongOrNull() }
+        if (nums.size < 4) return null
+        CpuSample(total = nums.sum(), idle = nums[3])
+    }.getOrNull()
+}
+
+private fun cpuPercent(prev: CpuSample?, cur: CpuSample?): Int? {
+    if (prev == null || cur == null) return null
+    val dTotal = cur.total - prev.total
+    val dIdle = cur.idle - prev.idle
+    if (dTotal <= 0) return null
+    return (((dTotal - dIdle) * 100) / dTotal).toInt().coerceIn(0, 100)
 }
 
 private fun readMemPct(ctx: Context): Int {
@@ -74,16 +73,15 @@ private fun readStoragePct(): Int {
         val sf = StatFs(File("/data").absolutePath)
         val total = sf.totalBytes.toFloat()
         val free = sf.availableBytes.toFloat()
-        (((total - free) / total) * 100f).toInt().coerceIn(0, 100)
+        if (total <= 0f) 0 else (((total - free) / total) * 100f).toInt().coerceIn(0, 100)
     }.getOrDefault(0)
 }
 
 @Composable
 fun SystemWidget(modifier: Modifier = Modifier) {
     val ctx = LocalContext.current
-    var info by remember { mutableStateOf(SysInfo(0, 0, 0, 0, 0f)) }
+    var info by remember { mutableStateOf(SysInfo()) }
 
-    // バッテリー
     DisposableEffect(Unit) {
         val receiver = object : android.content.BroadcastReceiver() {
             override fun onReceive(c: Context, i: Intent) {
@@ -100,13 +98,15 @@ fun SystemWidget(modifier: Modifier = Modifier) {
     }
 
     LaunchedEffect(Unit) {
+        var prev = withContext(Dispatchers.IO) { sampleCpu() }
         while (true) {
-            info = info.copy(
-                cpu = readCpuUsage(),
-                memUsedPct = readMemPct(ctx),
-                storageUsedPct = readStoragePct()
-            )
-            delay(2000)
+            delay(1500)
+            val (cur, mem, disk) = withContext(Dispatchers.IO) {
+                Triple(sampleCpu(), readMemPct(ctx), readStoragePct())
+            }
+            val cpu = cpuPercent(prev, cur)
+            prev = cur
+            info = info.copy(cpu = cpu, memUsedPct = mem, storageUsedPct = disk)
         }
     }
 
@@ -117,7 +117,7 @@ fun SystemWidget(modifier: Modifier = Modifier) {
         horizontalArrangement = Arrangement.spacedBy(14.dp),
         verticalAlignment = Alignment.CenterVertically
     ) {
-        StatItem("CPU", "${info.cpu}%")
+        StatItem("CPU", info.cpu?.let { "$it%" } ?: "--")
         StatItem("MEM", "${info.memUsedPct}%")
         StatItem("DISK", "${info.storageUsedPct}%")
         StatItem("BAT", "${info.battery}%", "${"%.1f".format(info.batteryTemp)}°C")
