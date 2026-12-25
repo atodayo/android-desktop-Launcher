@@ -16,7 +16,6 @@ import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
-import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Slider
 import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Text
@@ -31,8 +30,8 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import kotlin.math.atan2
@@ -51,7 +50,6 @@ private val PRESET_COLORS = listOf(
     Color(0xFFE57373), // red
 )
 
-/** HSV→Color */
 private fun hsvToColor(h: Float, s: Float, v: Float): Color {
     val c = v * s
     val x = c * (1 - kotlin.math.abs((h / 60f) % 2f - 1f))
@@ -67,7 +65,6 @@ private fun hsvToColor(h: Float, s: Float, v: Float): Color {
     return Color(r1 + m, g1 + m, b1 + m, 1f)
 }
 
-/** Color→HSV */
 private fun colorToHsv(color: Color): Triple<Float, Float, Float> {
     val r = color.red
     val g = color.green
@@ -105,22 +102,27 @@ fun MiniColorPicker(
         Box(
             Modifier
                 .fillMaxWidth()
-                .height(180.dp),
+                .height(190.dp),
             contentAlignment = Alignment.Center
         ) {
-            val dens = LocalDensity.current
             Canvas(
                 Modifier
-                    .size(160.dp)
+                    .size(170.dp)
                     .pointerInput(Unit) {
                         detectTapGestures { pos ->
                             val c = Offset(size.width / 2f, size.height / 2f)
                             val dx = pos.x - c.x
                             val dy = pos.y - c.y
                             val r = hypot(dx, dy)
-                            val maxR = size.width / 2f
-                            hue = ((atan2(dy, dx) * 180f / Math.PI.toFloat()) + 360f) % 360f
-                            sat = (r / maxR).coerceIn(0f, 1f)
+                            val ringOuter = size.width / 2f
+                            val ringInner = ringOuter * 0.72f
+                            if (r >= ringInner) {
+                                hue = ((atan2(dy, dx) * 180f / Math.PI.toFloat()) + 360f) % 360f
+                            } else {
+                                val maxR = ringInner
+                                val satR = (r / maxR).coerceIn(0f, 1f)
+                                sat = satR
+                            }
                             emit()
                         }
                     }
@@ -131,14 +133,22 @@ fun MiniColorPicker(
                             val dx = pos.x - c.x
                             val dy = pos.y - c.y
                             val r = hypot(dx, dy)
-                            val maxR = size.width / 2f
-                            hue = ((atan2(dy, dx) * 180f / Math.PI.toFloat()) + 360f) % 360f
-                            sat = (r / maxR).coerceIn(0f, 1f)
+                            val ringOuter = size.width / 2f
+                            val ringInner = ringOuter * 0.72f
+                            if (r >= ringInner) {
+                                hue = ((atan2(dy, dx) * 180f / Math.PI.toFloat()) + 360f) % 360f
+                            } else {
+                                val maxR = ringInner
+                                sat = (r / maxR).coerceIn(0f, 1f)
+                            }
                             emit()
                         }
                     }
             ) {
                 val radius = size.minDimension / 2f
+                val ringInner = radius * 0.72f
+                val ringWidth = radius - ringInner
+
                 // 色相リング
                 drawCircle(
                     brush = Brush.sweepGradient(
@@ -151,24 +161,50 @@ fun MiniColorPicker(
                     radius = radius,
                     center = center
                 )
-                // 彩度・明度の内側（白→色→黒っぽく）
+                // リングの内側をくり抜く（背景色で塗る）
                 drawCircle(
-                    brush = Brush.radialGradient(
-                        listOf(Color.White, hsvToColor(hue, 1f, 1f), Color.Black),
-                        center = center,
-                        radius = radius * 0.78f
-                    ),
-                    radius = radius * 0.78f,
+                    color = Color(0x00000000),
+                    radius = ringInner,
                     center = center
                 )
-                // 選択カーソル
-                val ang = Math.toRadians(hue.toDouble())
-                val cur = Offset(
-                    center.x + (radius * 0.85f) * cos(ang).toFloat() * sat + (radius * 0.15f) * cos(ang).toFloat(),
-                    center.y + (radius * 0.85f) * sin(ang).toFloat() * sat + (radius * 0.15f) * sin(ang).toFloat()
+                // 内側の彩度・明度円
+                drawCircle(
+                    brush = Brush.radialGradient(
+                        listOf(Color.White, hsvToColor(hue, 1f, 1f)),
+                        center = center,
+                        radius = ringInner
+                    ),
+                    radius = ringInner,
+                    center = center
                 )
-                drawCircle(Color.White, radius = 6.dp.toPx(), center = cur)
-                drawCircle(Color.Black.copy(alpha = 0.5f), radius = 6.dp.toPx(), center = cur, style = androidx.compose.ui.graphics.drawscope.Stroke(1.5.dp.toPx()))
+                // 内側の明度（上から黒を重ねる）
+                drawCircle(
+                    brush = Brush.verticalGradient(
+                        listOf(Color.Black.copy(alpha = 1f - val_), Color.Transparent),
+                        startY = center.y - ringInner,
+                        endY = center.y + ringInner
+                    ),
+                    radius = ringInner,
+                    center = center
+                )
+
+                // 色相カーソル（リング上）
+                val hueAngle = Math.toRadians(hue.toDouble())
+                val hueCur = Offset(
+                    center.x + (ringInner + ringWidth / 2f) * cos(hueAngle).toFloat(),
+                    center.y + (ringInner + ringWidth / 2f) * sin(hueAngle).toFloat()
+                )
+                drawCircle(Color.White, radius = 7.dp.toPx(), center = hueCur)
+                drawCircle(Color.Black.copy(alpha = 0.4f), radius = 7.dp.toPx(), center = hueCur, style = Stroke(1.5.dp.toPx()))
+
+                // 彩度カーソル（内側）
+                val satRadius = ringInner * sat
+                val satCur = Offset(
+                    center.x + satRadius * cos(hueAngle).toFloat(),
+                    center.y + satRadius * sin(hueAngle).toFloat()
+                )
+                drawCircle(Color.White, radius = 5.dp.toPx(), center = satCur)
+                drawCircle(Color.Black.copy(alpha = 0.4f), radius = 5.dp.toPx(), center = satCur, style = Stroke(1.5.dp.toPx()))
             }
         }
 
