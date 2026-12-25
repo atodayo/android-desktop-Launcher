@@ -123,7 +123,7 @@ private fun OptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
 }
 
 @Composable
-private fun PositionSlider(label: String, value: Int, onChange: (Int) -> Unit) {
+fun PositionSlider(label: String, value: Int, onChange: (Int) -> Unit) {
     Column(Modifier.padding(horizontal = 8.dp)) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Text(label, color = Color(0xCCFFFFFF), fontSize = 12.sp, modifier = Modifier.width(60.dp))
