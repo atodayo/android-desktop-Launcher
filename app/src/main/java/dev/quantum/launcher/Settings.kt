@@ -1,6 +1,5 @@
 package dev.quantum.launcher
 
-import android.os.Build
 import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -378,13 +377,6 @@ fun SettingsScreen(
                                     }
                                 }
                             }
-
-                            Spacer(Modifier.height(24.dp))
-                            Text(
-                                "API " + Build.VERSION.SDK_INT + " / liquid: " + GlassDiag.liquid + " / video: " + GlassDiag.video,
-                                color = Color(0x99FFFFFF), fontSize = 10.sp,
-                                modifier = Modifier.padding(horizontal = 8.dp, vertical = 4.dp)
-                            )
                         }
                     }
                 }
