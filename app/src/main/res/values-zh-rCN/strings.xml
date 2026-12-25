@@ -52,4 +52,13 @@
     <string name="tab_desktop">桌面</string>
     <string name="sys_widget_title">系统信息小组件</string>
     <string name="clock_color_title">锁屏时钟颜色</string>
+    <string name="clock_size_title">时钟大小</string>
+    <string name="size_small">小</string>
+    <string name="size_medium">中</string>
+    <string name="size_large">大</string>
+    <string name="clock_rot_title">时钟旋转</string>
+    <string name="lock_show_title">锁定画面显示</string>
+    <string name="show_clock">时钟</string>
+    <string name="show_widget">系统小组件</string>
+    <string name="show_login">登录</string>
 </resources>
