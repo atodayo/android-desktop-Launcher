@@ -4,7 +4,6 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
-import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -321,25 +320,25 @@ fun SettingsScreen(
                                     MiniColorPicker(clockColor, onClockColor, Modifier.padding(horizontal = 8.dp))
 
                                     Spacer(Modifier.height(16.dp))
-                                    SectionTitle("システム情報の色")
+                                    SectionTitle(stringResource(R.string.sys_color_title))
                                     MiniColorPicker(sysColor, onSysColor, Modifier.padding(horizontal = 8.dp))
 
                                     Spacer(Modifier.height(16.dp))
-                                    SectionTitle("ログインの色")
+                                    SectionTitle(stringResource(R.string.login_color_title))
                                     MiniColorPicker(loginColor, onLoginColor, Modifier.padding(horizontal = 8.dp))
 
                                     Spacer(Modifier.height(16.dp))
-                                    SectionTitle("時計の位置")
+                                    SectionTitle(stringResource(R.string.clock_pos_xy_title))
                                     PositionSlider("X", clockX, onClockX)
                                     PositionSlider("Y", clockY, onClockY)
 
                                     Spacer(Modifier.height(16.dp))
-                                    SectionTitle("システム情報の位置")
+                                    SectionTitle(stringResource(R.string.sys_pos_xy_title))
                                     PositionSlider("X", sysX, onSysX)
                                     PositionSlider("Y", sysY, onSysY)
 
                                     Spacer(Modifier.height(16.dp))
-                                    SectionTitle("ログインの位置")
+                                    SectionTitle(stringResource(R.string.login_pos_xy_title))
                                     PositionSlider("X", loginX, onLoginX)
                                     PositionSlider("Y", loginY, onLoginY)
 
