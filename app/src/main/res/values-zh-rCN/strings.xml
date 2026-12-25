@@ -51,4 +51,5 @@
     <string name="tab_video">视频</string>
     <string name="tab_desktop">桌面</string>
     <string name="sys_widget_title">系统信息小组件</string>
+    <string name="clock_color_title">锁屏时钟颜色</string>
 </resources>
