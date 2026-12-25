@@ -2,10 +2,9 @@
 
 package dev.quantum.launcher
 
-import androidx.compose.animation.core.animateDpAsState
-import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
+import androidx.compose.foundation.gestures.detectDragGestures
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
@@ -31,8 +30,10 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
@@ -41,6 +42,8 @@ import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
 import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -139,7 +142,15 @@ fun LockScreen(
     season: Season = Season.SPRING,
     sysWidgetOn: Boolean = false,
     clockColor: Color = Color(0xFFF4A6B8),
-    clockPos: String = "center"
+    clockPos: String = "center",
+    clockX: Float = 0.5f,
+    clockY: Float = 0.35f,
+    clockSize: String = "medium",
+    clockRot: Float = 0f,
+    showClock: Boolean = true,
+    showWidget: Boolean = true,
+    showLogin: Boolean = true,
+    onClockXY: (Float, Float) -> Unit = { _, _ -> }
 ) {
     var pw by remember { mutableStateOf("") }
     var err by remember { mutableStateOf("") }
@@ -162,6 +173,17 @@ fun LockScreen(
         }
     }
 
+    val hourSp: TextUnit = when (clockSize) {
+        "small" -> 64.sp
+        "large" -> 112.sp
+        else -> 88.sp
+    }
+    val minSp: TextUnit = when (clockSize) {
+        "small" -> 22.sp
+        "large" -> 38.sp
+        else -> 30.sp
+    }
+
     Box(Modifier.fillMaxSize()) {
         LocalBackdrop.current?.let { BackdropLayer(it) }
         Box(Modifier.fillMaxSize().background(Color(0x99000000)))
@@ -172,74 +194,63 @@ fun LockScreen(
 
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val wide = maxWidth > maxHeight
-            if (wide) {
-                Row(
-                    Modifier.align(Alignment.Center).padding(24.dp).imePadding(),
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.spacedBy(56.dp)
+
+            // 時計＋ウィジェットブロック（自由配置）
+            if (showClock || (showWidget && sysWidgetOn)) {
+                val xCur by rememberUpdatedState(clockX)
+                val yCur by rememberUpdatedState(clockY)
+                Box(
+                    Modifier
+                        .align(Alignment.TopStart)
+                        .graphicsLayer {
+                            translationX = (xCur * maxWidth.value - 60f).dp.value * density
+                            translationY = (yCur * maxHeight.value - 40f).dp.value * density
+                            rotationZ = clockRot
+                        }
+                        .pointerInput(Unit) {
+                            detectDragGestures { change, dragAmount ->
+                                change.consume()
+                                val nx = (xCur + dragAmount.x / maxWidth.toPx()).coerceIn(0.05f, 0.95f)
+                                val ny = (yCur + dragAmount.y / maxHeight.toPx()).coerceIn(0.05f, 0.95f)
+                                onClockXY(nx, ny)
+                            }
+                        }
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        ClockBlock(hour, minute, date, 76.sp, 28.sp, clockColor)
-                        if (sysWidgetOn) {
-                            Spacer(Modifier.height(16.dp))
+                        if (showClock) {
+                            ClockBlock(hour, minute, date, hourSp, minSp, clockColor)
+                        }
+                        if (showWidget && sysWidgetOn) {
+                            if (showClock) Spacer(Modifier.height(14.dp))
                             SystemWidget()
                         }
                     }
-                    LoginBlock(hasPassword, pw, { pw = it; err = "" }, err) { submit() }
                 }
-            } else {
-                // 時計ブロックのアニメーション付き縦位置
-                val targetOffset = when (clockPos) {
-                    "top" -> -maxHeight.value * 0.30f
-                    "bottom" -> maxHeight.value * 0.30f
-                    else -> 0f
-                }
-                val offsetY by animateDpAsState(
-                    targetValue = targetOffset.dp,
-                    animationSpec = tween(450),
-                    label = "clockPosAnim"
-                )
-                Column(
-                    Modifier
-                        .align(Alignment.Center)
-                        .padding(24.dp)
-                        .imePadding(),
-                    horizontalAlignment = Alignment.CenterHorizontally
-                ) {
-                    Column(
-                        Modifier
-                            .padding(top = if (offsetY < 0.dp) offsetY else 0.dp, bottom = if (offsetY > 0.dp) offsetY else 0.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally
+            }
+
+            // ログイン
+            if (showLogin) {
+                if (wide) {
+                    Row(
+                        Modifier.align(Alignment.CenterEnd).padding(24.dp).imePadding(),
+                        verticalAlignment = Alignment.CenterVertically
                     ) {
-                        ClockBlock(hour, minute, date, 88.sp, 30.sp, clockColor)
-                        if (sysWidgetOn) {
-                            Spacer(Modifier.height(14.dp))
-                            SystemWidget()
-                        }
-                    }
-                    if (clockPos == "center") {
-                        Spacer(Modifier.height(28.dp))
                         LoginBlock(hasPassword, pw, { pw = it; err = "" }, err) { submit() }
                     }
-                }
-                if (clockPos != "center") {
-                    val loginOffset by animateDpAsState(
-                        targetValue = if (clockPos == "top") (maxHeight.value * 0.20f).dp else -(maxHeight.value * 0.20f).dp,
-                        animationSpec = tween(450),
-                        label = "loginPosAnim"
-                    )
-                    Box(
-                        Modifier
-                            .align(Alignment.Center)
-                            .padding(top = if (loginOffset > 0.dp) loginOffset else 0.dp, bottom = if (loginOffset < 0.dp) -loginOffset else 0.dp)
-                            .imePadding(),
-                        contentAlignment = Alignment.Center
+                } else {
+                    Column(
+                        Modifier.align(Alignment.Center).padding(24.dp).imePadding(),
+                        horizontalAlignment = Alignment.CenterHorizontally
                     ) {
+                        if (!showClock && !(showWidget && sysWidgetOn)) {
+                            // 時計なしならログインだけ中央
+                        }
                         LoginBlock(hasPassword, pw, { pw = it; err = "" }, err) { submit() }
                     }
                 }
             }
         }
+
         LanguagePill(
             current = lang,
             onSelect = onLang,
