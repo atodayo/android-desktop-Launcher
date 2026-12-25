@@ -72,10 +72,14 @@ fun HexAvatar() {
 }
 
 @Composable
-private fun ClockBlock(hour: String, minute: String, date: String, hourSize: TextUnit, minuteSize: TextUnit) {
+private fun ClockBlock(
+    hour: String, minute: String, date: String,
+    hourSize: TextUnit, minuteSize: TextUnit,
+    hourColor: Color = Color(0xFFF4A6B8)
+) {
     Column(horizontalAlignment = Alignment.CenterHorizontally) {
         Row(verticalAlignment = Alignment.Top) {
-            Text(hour, color = Color(0xFFF4A6B8), fontSize = hourSize, fontWeight = FontWeight.Black)
+            Text(hour, color = hourColor, fontSize = hourSize, fontWeight = FontWeight.Black)
             Text(
                 minute, color = Color.White, fontSize = minuteSize, fontWeight = FontWeight.Bold,
                 modifier = Modifier.padding(top = 14.dp)
@@ -133,7 +137,8 @@ fun LockScreen(
     onLang: (String) -> Unit,
     particlesOn: Boolean = false,
     season: Season = Season.SPRING,
-    sysWidgetOn: Boolean = false
+    sysWidgetOn: Boolean = false,
+    clockColor: Color = Color(0xFFF4A6B8)
 ) {
     var pw by remember { mutableStateOf("") }
     var err by remember { mutableStateOf("") }
@@ -167,14 +172,13 @@ fun LockScreen(
         BoxWithConstraints(Modifier.fillMaxSize()) {
             val wide = maxWidth > maxHeight
             if (wide) {
-                // 横画面: 時計＋ウィジェットが左、ログインが右
                 Row(
                     Modifier.align(Alignment.Center).padding(24.dp).imePadding(),
                     verticalAlignment = Alignment.CenterVertically,
                     horizontalArrangement = Arrangement.spacedBy(56.dp)
                 ) {
                     Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                        ClockBlock(hour, minute, date, 76.sp, 28.sp)
+                        ClockBlock(hour, minute, date, 76.sp, 28.sp, clockColor)
                         if (sysWidgetOn) {
                             Spacer(Modifier.height(16.dp))
                             SystemWidget()
@@ -183,12 +187,11 @@ fun LockScreen(
                     LoginBlock(hasPassword, pw, { pw = it; err = "" }, err) { submit() }
                 }
             } else {
-                // 縦画面: 時計＋ウィジェットが上、ログインが下
                 Column(
                     Modifier.align(Alignment.Center).padding(24.dp).imePadding(),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    ClockBlock(hour, minute, date, 88.sp, 30.sp)
+                    ClockBlock(hour, minute, date, 88.sp, 30.sp, clockColor)
                     if (sysWidgetOn) {
                         Spacer(Modifier.height(14.dp))
                         SystemWidget()
