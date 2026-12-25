@@ -54,6 +54,7 @@ import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ImageBitmap
 import androidx.compose.ui.graphics.TransformOrigin
+import androidx.compose.ui.graphics.toArgb
 import androidx.compose.ui.layout.onSizeChanged
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
@@ -98,7 +99,6 @@ class MainActivity : ComponentActivity() {
         if (hasFocus) hideStatusBar()
     }
 
-    /** 端末の時計・電池・通知のアイコン(ステータスバー)をかくす。上からスワイプすると、ちょっとだけ出るよ */
     private fun hideStatusBar() {
         val controller = WindowCompat.getInsetsController(window, window.decorView)
         controller.systemBarsBehavior = WindowInsetsControllerCompat.BEHAVIOR_SHOW_TRANSIENT_BARS_BY_SWIPE
@@ -110,7 +110,6 @@ enum class Mode { Home, Search, Panel, Power, Sleep, Restart, Lock, Settings }
 
 private const val MAX_DOCK = 12
 
-/** どの画面か: 0=ロック 1=スリープ 2=再起動 3=ホーム(パネルやメニューもふくむ) */
 private fun screenOf(m: Mode): Int = when (m) {
     Mode.Lock -> 0
     Mode.Sleep -> 1
@@ -164,6 +163,7 @@ fun QuantumApp(tick: Int) {
     var particlesOn by remember { mutableStateOf(store.particlesOn()) }
     var season by remember { mutableStateOf(Season.fromTag(store.season())) }
     var sysWidgetOn by remember { mutableStateOf(store.sysWidgetOn()) }
+    var clockColor by remember { mutableStateOf(Color(store.clockColor())) }
     var rootSize by remember { mutableStateOf(IntSize.Zero) }
     var lastSettingsTab by remember { mutableStateOf(SettingsTab.GENERAL) }
     val clock = rememberCosmicClock()
@@ -317,7 +317,8 @@ fun QuantumApp(tick: Int) {
                     onLang = { changeLang(it) },
                     particlesOn = particlesOn,
                     season = season,
-                    sysWidgetOn = sysWidgetOn
+                    sysWidgetOn = sysWidgetOn,
+                    clockColor = clockColor
                 )
                 1 -> SleepScreen(onWake = { mode = Mode.Home })
                 2 -> RestartScreen(onDone = { Session.unlocked = false; mode = Mode.Lock })
@@ -419,6 +420,11 @@ fun QuantumApp(tick: Int) {
                             onSysWidgetOn = {
                                 sysWidgetOn = it
                                 store.setSysWidgetOn(it)
+                            },
+                            clockColor = clockColor,
+                            onClockColor = {
+                                clockColor = it
+                                store.setClockColor(it.toArgb())
                             },
                             initialTab = lastSettingsTab,
                             onTabChanged = { lastSettingsTab = it },
