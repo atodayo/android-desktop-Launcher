@@ -53,6 +53,10 @@ class Store(ctx: Context) {
     fun sysWidgetOn(): Boolean = sp.getBoolean("sys_widget", false)
     fun setSysWidgetOn(on: Boolean) { sp.edit().putBoolean("sys_widget", on).apply() }
 
+    // ロック画面 時計の色（ARGB）
+    fun clockColor(): Int = sp.getInt("clock_color", 0xFFF4A6B8.toInt())
+    fun setClockColor(argb: Int) { sp.edit().putInt("clock_color", argb).apply() }
+
     // Liquid Glass最適化（デフォルトあり）
     fun liquidOptimized(): Boolean = sp.getBoolean("liquid_opt", true)
     fun setLiquidOptimized(on: Boolean) { sp.edit().putBoolean("liquid_opt", on).apply() }
