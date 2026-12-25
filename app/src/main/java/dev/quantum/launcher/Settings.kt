@@ -49,13 +49,15 @@ import androidx.compose.ui.unit.sp
 
 // ---------- 言語 ----------
 
-val LANGS = listOf("", "en", "ja", "zh-CN")
+val LANGS = listOf("", "en", "ja", "zh-CN", "zh-TW", "ru")
 
 @Composable
 fun langName(tag: String): String = when (tag) {
     "en" -> "English"
     "ja" -> "日本語"
     "zh-CN" -> "简体中文"
+    "zh-TW" -> "繁體中文"
+    "ru" -> "Русский"
     else -> stringResource(R.string.lang_system)
 }
 
