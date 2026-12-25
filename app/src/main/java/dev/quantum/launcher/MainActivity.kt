@@ -339,7 +339,9 @@ fun QuantumApp(tick: Int) {
                             Taskbar(
                                 dock = shownDock,
                                 maxW = this@BoxWithConstraints.maxWidth - 24.dp,
-                                onSearch = { mode = Mode.Search },
+                                onSearch = {
+                                    mode = if (mode == Mode.Search) Mode.Home else Mode.Search
+                                },
                                 onOpenSettings = { mode = Mode.Settings },
                                 onRemove = { toggleDock(it) },
                                 onMove = { a, b ->
