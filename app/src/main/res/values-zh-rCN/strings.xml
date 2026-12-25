@@ -47,4 +47,7 @@
     <string name="opt_on">开启（推荐）</string>
     <string name="opt_off">关闭（可能卡顿）</string>
     <string name="liquid_opt_warning">警告：关闭后将保留完整的液态玻璃效果和动态背景，但根据设备性能可能会出现卡顿。</string>
+    <string name="tab_general">通用</string>
+    <string name="tab_video">视频</string>
+    <string name="tab_desktop">桌面</string>
 </resources>
