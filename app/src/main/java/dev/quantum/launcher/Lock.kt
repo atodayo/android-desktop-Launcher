@@ -2,6 +2,9 @@
 
 package dev.quantum.launcher
 
+import androidx.compose.animation.animateColorAsState
+import androidx.compose.animation.core.animateDpAsState
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
@@ -13,6 +16,7 @@ import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
+import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
 import androidx.compose.foundation.layout.navigationBarsPadding
@@ -148,6 +152,10 @@ fun LockScreen(
     sysMem: Boolean = true,
     sysDisk: Boolean = true,
     sysBat: Boolean = true,
+    onSysCpu: (Boolean) -> Unit = {},
+    onSysMem: (Boolean) -> Unit = {},
+    onSysDisk: (Boolean) -> Unit = {},
+    onSysBat: (Boolean) -> Unit = {},
     clockColor: Color = Color(0xFFF4A6B8),
     sysColor: Color = Color.White,
     loginColor: Color = Color.White,
@@ -164,6 +172,7 @@ fun LockScreen(
     onSysXY: (Int, Int) -> Unit = { _, _ -> },
     onLoginXY: (Int, Int) -> Unit = { _, _ -> },
     clockSize: String = "medium",
+    onClockSize: (String) -> Unit = {},
     clockRot: Float = 0f,
     showClock: Boolean = true,
     showWidget: Boolean = true,
@@ -202,6 +211,12 @@ fun LockScreen(
         "large" -> 38.sp
         else -> 30.sp
     }
+
+    val editPanelOffset by animateDpAsState(
+        targetValue = if (editMode) 0.dp else 400.dp,
+        animationSpec = tween(350),
+        label = "editPanelSlide"
+    )
 
     Box(Modifier.fillMaxSize()) {
         LocalBackdrop.current?.let { BackdropLayer(it) }
@@ -299,66 +314,121 @@ fun LockScreen(
             }
         }
 
-        // 編集パネル（編集モード時のみ右側に表示）
-        if (editMode) {
-            Column(
-                Modifier
-                    .align(Alignment.CenterEnd)
-                    .padding(end = 16.dp)
-                    .background(Color(0xCC000000), RoundedCornerShape(16.dp))
-                    .padding(12.dp)
-                    .width(280.dp)
-                    .verticalScroll(rememberScrollState())
-            ) {
-                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
-                    listOf("clock" to "時計", "sys" to "システム", "login" to "ログイン").forEach { (k, label) ->
-                        val sel = editingBlock == k
-                        Text(
-                            label,
-                            color = if (sel) Color.White else Color(0xAAFFFFFF),
-                            fontSize = 12.sp,
-                            modifier = Modifier
-                                .clickable { editingBlock = k }
-                                .background(if (sel) Color(0x33FFFFFF) else Color.Transparent, RoundedCornerShape(8.dp))
-                                .padding(horizontal = 8.dp, vertical = 4.dp)
-                        )
+        Box(
+            Modifier
+                .align(Alignment.CenterEnd)
+                .padding(end = 16.dp, bottom = 80.dp)
+                .graphicsLayer { translationX = editPanelOffset.value * density }
+        ) {
+            if (editMode) {
+                Column(
+                    Modifier
+                        .background(Color(0xCC000000), RoundedCornerShape(16.dp))
+                        .padding(12.dp)
+                        .width(280.dp)
+                        .verticalScroll(rememberScrollState())
+                ) {
+                    Row(horizontalArrangement = Arrangement.spacedBy(6.dp)) {
+                        listOf(
+                            "clock" to stringResource(R.string.show_clock),
+                            "sys" to stringResource(R.string.show_widget),
+                            "login" to stringResource(R.string.show_login)
+                        ).forEach { (k, label) ->
+                            val sel = editingBlock == k
+                            val bg by animateColorAsState(
+                                targetValue = if (sel) Color(0x55FFFFFF) else Color.Transparent,
+                                animationSpec = tween(200),
+                                label = "tabBg"
+                            )
+                            Text(
+                                label,
+                                color = if (sel) Color.White else Color(0xAAFFFFFF),
+                                fontSize = 12.sp,
+                                modifier = Modifier
+                                    .clickable { editingBlock = k }
+                                    .background(bg, RoundedCornerShape(8.dp))
+                                    .padding(horizontal = 8.dp, vertical = 6.dp)
+                            )
+                        }
                     }
-                }
-                Spacer(Modifier.height(8.dp))
-                when (editingBlock) {
-                    "clock" -> {
-                        MiniColorPicker(clockColor, onClockColor)
-                        PositionSlider("X", clockX) { onClockXY(it, clockY) }
-                        PositionSlider("Y", clockY) { onClockXY(clockX, it) }
-                    }
-                    "sys" -> {
-                        MiniColorPicker(sysColor, onSysColor)
-                        PositionSlider("X", sysX) { onSysXY(it, sysY) }
-                        PositionSlider("Y", sysY) { onSysXY(sysX, it) }
-                    }
-                    "login" -> {
-                        MiniColorPicker(loginColor, onLoginColor)
-                        PositionSlider("X", loginX) { onLoginXY(it, loginY) }
-                        PositionSlider("Y", loginY) { onLoginXY(loginX, it) }
+                    Spacer(Modifier.height(8.dp))
+                    when (editingBlock) {
+                        "clock" -> {
+                            MiniColorPicker(clockColor, onClockColor)
+                            PositionSlider("X", clockX) { onClockXY(it, clockY) }
+                            PositionSlider("Y", clockY) { onClockXY(clockX, it) }
+
+                            Spacer(Modifier.height(8.dp))
+                            Text(
+                                stringResource(R.string.clock_size_title),
+                                color = QViolet,
+                                fontSize = 11.sp,
+                                modifier = Modifier.padding(horizontal = 8.dp)
+                            )
+                            Row(
+                                Modifier.fillMaxWidth().padding(horizontal = 8.dp, vertical = 4.dp),
+                                horizontalArrangement = Arrangement.spacedBy(8.dp)
+                            ) {
+                                listOf(
+                                    "small" to stringResource(R.string.size_small),
+                                    "medium" to stringResource(R.string.size_medium),
+                                    "large" to stringResource(R.string.size_large)
+                                ).forEach { (key, label) ->
+                                    val sel = clockSize == key
+                                    val bg by animateColorAsState(
+                                        targetValue = if (sel) Color(0x55FFFFFF) else Color(0x22FFFFFF),
+                                        animationSpec = tween(200),
+                                        label = "sizeBg"
+                                    )
+                                    Text(
+                                        label,
+                                        color = Color.White,
+                                        fontSize = 12.sp,
+                                        modifier = Modifier
+                                            .weight(1f)
+                                            .background(bg, RoundedCornerShape(8.dp))
+                                            .clickable { onClockSize(key) }
+                                            .padding(vertical = 6.dp),
+                                        textAlign = androidx.compose.ui.text.style.TextAlign.Center
+                                    )
+                                }
+                            }
+                        }
+                        "sys" -> {
+                            MiniColorPicker(sysColor, onSysColor)
+                            PositionSlider("X", sysX) { onSysXY(it, sysY) }
+                            PositionSlider("Y", sysY) { onSysXY(sysX, it) }
+                            Spacer(Modifier.height(8.dp))
+                            Column(horizontalAlignment = Alignment.Start) {
+                                SysCheckRow("CPU", sysCpu) { onSysCpu(!sysCpu) }
+                                SysCheckRow("MEM", sysMem) { onSysMem(!sysMem) }
+                                SysCheckRow("DISK", sysDisk) { onSysDisk(!sysDisk) }
+                                SysCheckRow("BAT", sysBat) { onSysBat(!sysBat) }
+                            }
+                        }
+                        "login" -> {
+                            MiniColorPicker(loginColor, onLoginColor)
+                            PositionSlider("X", loginX) { onLoginXY(it, loginY) }
+                            PositionSlider("Y", loginY) { onLoginXY(loginX, it) }
+                        }
                     }
                 }
             }
         }
 
-        Box(
-            Modifier
+        Pill(
+            active = editMode,
+            onClick = { editMode = !editMode },
+            modifier = Modifier
                 .align(Alignment.BottomEnd)
                 .navigationBarsPadding()
                 .padding(16.dp)
-                .clickable { editMode = !editMode }
         ) {
-            Pill(active = editMode) {
-                Text(
-                    stringResource(if (editMode) R.string.lock_edit_done else R.string.lock_edit_btn),
-                    color = Color.White,
-                    fontSize = 11.sp
-                )
-            }
+            Text(
+                stringResource(if (editMode) R.string.lock_edit_done else R.string.lock_edit_btn),
+                color = Color.White,
+                fontSize = 11.sp
+            )
         }
 
         LanguagePill(
@@ -369,5 +439,19 @@ fun LockScreen(
                 .navigationBarsPadding()
                 .padding(16.dp)
         )
+    }
+}
+
+@Composable
+private fun SysCheckRow(label: String, checked: Boolean, onClick: () -> Unit) {
+    Row(
+        Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(vertical = 4.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(label, color = Color.White, fontSize = 12.sp, modifier = Modifier.weight(1f))
+        Text(if (checked) "✓" else "", color = QViolet, fontSize = 12.sp)
     }
 }
