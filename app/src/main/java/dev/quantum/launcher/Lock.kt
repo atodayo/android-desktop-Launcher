@@ -6,6 +6,7 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
@@ -18,9 +19,11 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.ArrowForward
 import androidx.compose.material.icons.filled.Lock
@@ -148,24 +151,28 @@ fun LockScreen(
     clockColor: Color = Color(0xFFF4A6B8),
     sysColor: Color = Color.White,
     loginColor: Color = Color.White,
+    onClockColor: (Color) -> Unit = {},
+    onSysColor: (Color) -> Unit = {},
+    onLoginColor: (Color) -> Unit = {},
     clockX: Int = 0,
-    clockY: Int = 0,
+    clockY: Int = -120,
     sysX: Int = 0,
     sysY: Int = 0,
     loginX: Int = 0,
     loginY: Int = 0,
+    onClockXY: (Int, Int) -> Unit = { _, _ -> },
+    onSysXY: (Int, Int) -> Unit = { _, _ -> },
+    onLoginXY: (Int, Int) -> Unit = { _, _ -> },
     clockSize: String = "medium",
     clockRot: Float = 0f,
     showClock: Boolean = true,
     showWidget: Boolean = true,
-    showLogin: Boolean = true,
-    onClockXY: (Int, Int) -> Unit = { _, _ -> },
-    onSysXY: (Int, Int) -> Unit = { _, _ -> },
-    onLoginXY: (Int, Int) -> Unit = { _, _ -> }
+    showLogin: Boolean = true
 ) {
     var pw by remember { mutableStateOf("") }
     var err by remember { mutableStateOf("") }
     var editMode by remember { mutableStateOf(false) }
+    var editingBlock by remember { mutableStateOf("clock") }
     val tooShort = stringResource(R.string.pw_too_short)
     val wrongPw = stringResource(R.string.pw_wrong)
 
@@ -288,6 +295,52 @@ fun LockScreen(
                         .imePadding()
                 ) {
                     LoginBlock(hasPassword, pw, { pw = it; err = "" }, err, { submit() }, loginColor)
+                }
+            }
+        }
+
+        // 編集パネル（編集モード時のみ右側に表示）
+        if (editMode) {
+            Column(
+                Modifier
+                    .align(Alignment.CenterEnd)
+                    .padding(end = 16.dp)
+                    .background(Color(0xCC000000), RoundedCornerShape(16.dp))
+                    .padding(12.dp)
+                    .width(280.dp)
+                    .verticalScroll(rememberScrollState())
+            ) {
+                Row(horizontalArrangement = Arrangement.spacedBy(8.dp)) {
+                    listOf("clock" to "時計", "sys" to "システム", "login" to "ログイン").forEach { (k, label) ->
+                        val sel = editingBlock == k
+                        Text(
+                            label,
+                            color = if (sel) Color.White else Color(0xAAFFFFFF),
+                            fontSize = 12.sp,
+                            modifier = Modifier
+                                .clickable { editingBlock = k }
+                                .background(if (sel) Color(0x33FFFFFF) else Color.Transparent, RoundedCornerShape(8.dp))
+                                .padding(horizontal = 8.dp, vertical = 4.dp)
+                        )
+                    }
+                }
+                Spacer(Modifier.height(8.dp))
+                when (editingBlock) {
+                    "clock" -> {
+                        MiniColorPicker(clockColor, onClockColor)
+                        PositionSlider("X", clockX) { onClockXY(it, clockY) }
+                        PositionSlider("Y", clockY) { onClockXY(clockX, it) }
+                    }
+                    "sys" -> {
+                        MiniColorPicker(sysColor, onSysColor)
+                        PositionSlider("X", sysX) { onSysXY(it, sysY) }
+                        PositionSlider("Y", sysY) { onSysXY(sysX, it) }
+                    }
+                    "login" -> {
+                        MiniColorPicker(loginColor, onLoginColor)
+                        PositionSlider("X", loginX) { onLoginXY(it, loginY) }
+                        PositionSlider("Y", loginY) { onLoginXY(loginX, it) }
+                    }
                 }
             }
         }
