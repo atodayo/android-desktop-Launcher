@@ -4,6 +4,7 @@ import androidx.activity.compose.BackHandler
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.gestures.detectDragGestures
+import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
@@ -48,8 +49,6 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 
-// ---------- 言語 ----------
-
 val LANGS = listOf("", "en", "ja", "zh-CN", "zh-TW", "ru")
 
 @Composable
@@ -80,8 +79,6 @@ fun LanguagePill(current: String, onSelect: (String) -> Unit, modifier: Modifier
         }
     }
 }
-
-// ---------- 設定 ----------
 
 @Composable
 fun glassName(g: GlassStyle): String = stringResource(
@@ -126,6 +123,27 @@ private fun OptionRow(label: String, selected: Boolean, onClick: () -> Unit) {
     }
 }
 
+@Composable
+private fun PositionSlider(label: String, value: Int, onChange: (Int) -> Unit) {
+    Column(Modifier.padding(horizontal = 8.dp)) {
+        Row(verticalAlignment = Alignment.CenterVertically) {
+            Text(label, color = Color(0xCCFFFFFF), fontSize = 12.sp, modifier = Modifier.width(60.dp))
+            Slider(
+                value = value.toFloat(),
+                onValueChange = { onChange(it.toInt()) },
+                valueRange = -255f..255f,
+                colors = SliderDefaults.colors(
+                    thumbColor = Color.White,
+                    activeTrackColor = QViolet,
+                    inactiveTrackColor = Color(0x33FFFFFF)
+                ),
+                modifier = Modifier.weight(1f)
+            )
+            Text("$value", color = Color.White, fontSize = 12.sp, modifier = Modifier.width(36.dp))
+        }
+    }
+}
+
 enum class SettingsTab(val labelRes: Int) {
     GENERAL(R.string.tab_general),
     VIDEO(R.string.tab_video),
@@ -150,20 +168,24 @@ fun SettingsScreen(
     onSeason: (Season) -> Unit,
     sysWidgetOn: Boolean,
     onSysWidgetOn: (Boolean) -> Unit,
-    clockColor: Color,
-    onClockColor: (Color) -> Unit,
-    clockPos: String,
-    onClockPos: (String) -> Unit,
-    clockSize: String,
-    onClockSize: (String) -> Unit,
-    clockRot: Float,
-    onClockRot: (Float) -> Unit,
-    showClock: Boolean,
-    onShowClock: (Boolean) -> Unit,
-    showWidget: Boolean,
-    onShowWidget: (Boolean) -> Unit,
-    showLogin: Boolean,
-    onShowLogin: (Boolean) -> Unit,
+    sysCpu: Boolean, onSysCpu: (Boolean) -> Unit,
+    sysMem: Boolean, onSysMem: (Boolean) -> Unit,
+    sysDisk: Boolean, onSysDisk: (Boolean) -> Unit,
+    sysBat: Boolean, onSysBat: (Boolean) -> Unit,
+    clockColor: Color, onClockColor: (Color) -> Unit,
+    sysColor: Color, onSysColor: (Color) -> Unit,
+    loginColor: Color, onLoginColor: (Color) -> Unit,
+    clockX: Int, onClockX: (Int) -> Unit,
+    clockY: Int, onClockY: (Int) -> Unit,
+    sysX: Int, onSysX: (Int) -> Unit,
+    sysY: Int, onSysY: (Int) -> Unit,
+    loginX: Int, onLoginX: (Int) -> Unit,
+    loginY: Int, onLoginY: (Int) -> Unit,
+    clockSize: String, onClockSize: (String) -> Unit,
+    clockRot: Float, onClockRot: (Float) -> Unit,
+    showClock: Boolean, onShowClock: (Boolean) -> Unit,
+    showWidget: Boolean, onShowWidget: (Boolean) -> Unit,
+    showLogin: Boolean, onShowLogin: (Boolean) -> Unit,
     initialTab: SettingsTab,
     onTabChanged: (SettingsTab) -> Unit,
     onMinimize: () -> Unit,
@@ -289,18 +311,37 @@ fun SettingsScreen(
                                     }
 
                                     Spacer(Modifier.height(16.dp))
-                                    SectionTitle(stringResource(R.string.clock_color_title))
-                                    MiniColorPicker(
-                                        initial = clockColor,
-                                        onPick = onClockColor,
-                                        modifier = Modifier.padding(horizontal = 8.dp)
-                                    )
+                                    SectionTitle(stringResource(R.string.lock_show_title))
+                                    OptionRow(stringResource(R.string.show_clock), showClock) { onShowClock(!showClock) }
+                                    OptionRow(stringResource(R.string.show_widget), showWidget) { onShowWidget(!showWidget) }
+                                    OptionRow(stringResource(R.string.show_login), showLogin) { onShowLogin(!showLogin) }
 
                                     Spacer(Modifier.height(16.dp))
-                                    SectionTitle(stringResource(R.string.clock_pos_title))
-                                    OptionRow(stringResource(R.string.pos_top), clockPos == "top") { onClockPos("top") }
-                                    OptionRow(stringResource(R.string.pos_center), clockPos == "center") { onClockPos("center") }
-                                    OptionRow(stringResource(R.string.pos_bottom), clockPos == "bottom") { onClockPos("bottom") }
+                                    SectionTitle(stringResource(R.string.clock_color_title))
+                                    MiniColorPicker(clockColor, onClockColor, Modifier.padding(horizontal = 8.dp))
+
+                                    Spacer(Modifier.height(16.dp))
+                                    SectionTitle("システム情報の色")
+                                    MiniColorPicker(sysColor, onSysColor, Modifier.padding(horizontal = 8.dp))
+
+                                    Spacer(Modifier.height(16.dp))
+                                    SectionTitle("ログインの色")
+                                    MiniColorPicker(loginColor, onLoginColor, Modifier.padding(horizontal = 8.dp))
+
+                                    Spacer(Modifier.height(16.dp))
+                                    SectionTitle("時計の位置")
+                                    PositionSlider("X", clockX, onClockX)
+                                    PositionSlider("Y", clockY, onClockY)
+
+                                    Spacer(Modifier.height(16.dp))
+                                    SectionTitle("システム情報の位置")
+                                    PositionSlider("X", sysX, onSysX)
+                                    PositionSlider("Y", sysY, onSysY)
+
+                                    Spacer(Modifier.height(16.dp))
+                                    SectionTitle("ログインの位置")
+                                    PositionSlider("X", loginX, onLoginX)
+                                    PositionSlider("Y", loginY, onLoginY)
 
                                     Spacer(Modifier.height(16.dp))
                                     SectionTitle(stringResource(R.string.clock_size_title))
@@ -324,12 +365,6 @@ fun SettingsScreen(
                                         )
                                         Text("${clockRot.toInt()}°", color = Color.White, fontSize = 12.sp)
                                     }
-
-                                    Spacer(Modifier.height(16.dp))
-                                    SectionTitle(stringResource(R.string.lock_show_title))
-                                    OptionRow(stringResource(R.string.show_clock), showClock) { onShowClock(!showClock) }
-                                    OptionRow(stringResource(R.string.show_widget), showWidget) { onShowWidget(!showWidget) }
-                                    OptionRow(stringResource(R.string.show_login), showLogin) { onShowLogin(!showLogin) }
                                 }
 
                                 SettingsTab.VIDEO -> {
@@ -354,6 +389,12 @@ fun SettingsScreen(
                                     SectionTitle(stringResource(R.string.sys_widget_title))
                                     OptionRow(stringResource(R.string.effects_on), sysWidgetOn) { onSysWidgetOn(true) }
                                     OptionRow(stringResource(R.string.effects_off), !sysWidgetOn) { onSysWidgetOn(false) }
+                                    if (sysWidgetOn) {
+                                        OptionRow("CPU", sysCpu) { onSysCpu(!sysCpu) }
+                                        OptionRow("MEM", sysMem) { onSysMem(!sysMem) }
+                                        OptionRow("DISK", sysDisk) { onSysDisk(!sysDisk) }
+                                        OptionRow("BAT", sysBat) { onSysBat(!sysBat) }
+                                    }
                                 }
 
                                 SettingsTab.DESKTOP -> {
