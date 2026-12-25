@@ -9,7 +9,6 @@ import java.util.Locale
 
 data class AppItem(val label: String, val pkg: String)
 
-/** ランチャーのプロセスが生きてる間だけ「ロック解除済み」を覚えておく */
 object Session {
     var unlocked = false
 }
@@ -42,22 +41,22 @@ class Store(ctx: Context) {
     fun glass(): String = sp.getString("glass", "frosted") ?: "frosted"
     fun setGlass(tag: String) { sp.edit().putString("glass", tag).apply() }
 
-    // 季節パーティクル
     fun particlesOn(): Boolean = sp.getBoolean("particles_on", false)
     fun setParticlesOn(on: Boolean) { sp.edit().putBoolean("particles_on", on).apply() }
 
     fun season(): String = sp.getString("season", Season.SPRING.tag) ?: Season.SPRING.tag
     fun setSeason(tag: String) { sp.edit().putString("season", tag).apply() }
 
-    // ロック画面 システムウィジェット表示
     fun sysWidgetOn(): Boolean = sp.getBoolean("sys_widget", false)
     fun setSysWidgetOn(on: Boolean) { sp.edit().putBoolean("sys_widget", on).apply() }
 
-    // ロック画面 時計の色（ARGB）
     fun clockColor(): Int = sp.getInt("clock_color", 0xFFF4A6B8.toInt())
     fun setClockColor(argb: Int) { sp.edit().putInt("clock_color", argb).apply() }
 
-    // Liquid Glass最適化（デフォルトあり）
+    // ロック画面 時計の配置（top / center / bottom）
+    fun clockPos(): String = sp.getString("clock_pos", "center") ?: "center"
+    fun setClockPos(pos: String) { sp.edit().putString("clock_pos", pos).apply() }
+
     fun liquidOptimized(): Boolean = sp.getBoolean("liquid_opt", true)
     fun setLiquidOptimized(on: Boolean) { sp.edit().putBoolean("liquid_opt", on).apply() }
 
@@ -85,7 +84,6 @@ fun launchApp(ctx: Context, pkg: String) {
     ctx.packageManager.getLaunchIntentForPackage(pkg)?.let { ctx.startActivity(it) }
 }
 
-/** アプリ内の言語設定を反映する(空 = スマホの言語に合わせる) */
 object LocaleHelper {
     fun wrap(ctx: Context): Context {
         val tag = ctx.getSharedPreferences("quantum", Context.MODE_PRIVATE).getString("lang", "") ?: ""
