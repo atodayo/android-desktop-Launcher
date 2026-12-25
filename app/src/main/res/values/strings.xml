@@ -67,4 +67,11 @@
     <string name="pos_top">Top</string>
     <string name="pos_center">Center</string>
     <string name="pos_bottom">Bottom</string>
+    <string name="sys_color_title">System info color</string>
+    <string name="login_color_title">Login color</string>
+    <string name="clock_pos_xy_title">Clock position</string>
+    <string name="sys_pos_xy_title">System info position</string>
+    <string name="login_pos_xy_title">Login position</string>
+    <string name="lock_edit_btn">Edit layout</string>
+    <string name="lock_edit_done">Done</string>
 </resources>
