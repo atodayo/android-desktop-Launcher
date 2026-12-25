@@ -164,6 +164,7 @@ fun QuantumApp(tick: Int) {
     var season by remember { mutableStateOf(Season.fromTag(store.season())) }
     var sysWidgetOn by remember { mutableStateOf(store.sysWidgetOn()) }
     var clockColor by remember { mutableStateOf(Color(store.clockColor())) }
+    var clockPos by remember { mutableStateOf(store.clockPos()) }
     var rootSize by remember { mutableStateOf(IntSize.Zero) }
     var lastSettingsTab by remember { mutableStateOf(SettingsTab.GENERAL) }
     val clock = rememberCosmicClock()
@@ -318,7 +319,8 @@ fun QuantumApp(tick: Int) {
                     particlesOn = particlesOn,
                     season = season,
                     sysWidgetOn = sysWidgetOn,
-                    clockColor = clockColor
+                    clockColor = clockColor,
+                    clockPos = clockPos
                 )
                 1 -> SleepScreen(onWake = { mode = Mode.Home })
                 2 -> RestartScreen(onDone = { Session.unlocked = false; mode = Mode.Lock })
@@ -425,6 +427,11 @@ fun QuantumApp(tick: Int) {
                             onClockColor = {
                                 clockColor = it
                                 store.setClockColor(it.toArgb())
+                            },
+                            clockPos = clockPos,
+                            onClockPos = {
+                                clockPos = it
+                                store.setClockPos(it)
                             },
                             initialTab = lastSettingsTab,
                             onTabChanged = { lastSettingsTab = it },
