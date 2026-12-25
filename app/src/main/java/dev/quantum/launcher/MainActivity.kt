@@ -339,6 +339,10 @@ fun QuantumApp(tick: Int) {
                     sysMem = sysMem,
                     sysDisk = sysDisk,
                     sysBat = sysBat,
+                    onSysCpu = { sysCpu = it; store.setSysCpu(it) },
+                    onSysMem = { sysMem = it; store.setSysMem(it) },
+                    onSysDisk = { sysDisk = it; store.setSysDisk(it) },
+                    onSysBat = { sysBat = it; store.setSysBat(it) },
                     clockColor = clockColor,
                     sysColor = sysColor,
                     loginColor = loginColor,
@@ -355,6 +359,7 @@ fun QuantumApp(tick: Int) {
                     onSysXY = { x, y -> sysX = x; sysY = y; store.setSysX(x); store.setSysY(y) },
                     onLoginXY = { x, y -> loginX = x; loginY = y; store.setLoginX(x); store.setLoginY(y) },
                     clockSize = clockSize,
+                    onClockSize = { clockSize = it; store.setClockSize(it) },
                     clockRot = clockRot,
                     showClock = showClock,
                     showWidget = showWidget,
@@ -432,6 +437,7 @@ fun QuantumApp(tick: Int) {
                         enter = fadeIn(tween(200)) + slideInHorizontally(tween(260)) { it / 8 },
                         exit = fadeOut(tween(160)) + slideOutHorizontally(tween(200)) { it / 8 }
                     ) {
+                        SettingsScreen(
                         SettingsScreen(
                             currentLang = lang,
                             onLang = { changeLang(it) },
