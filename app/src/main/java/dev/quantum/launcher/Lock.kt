@@ -208,7 +208,6 @@ fun LockScreen(
             val maxW = maxWidth.value
             val maxH = maxHeight.value
 
-            // 時計ブロック
             if (showClock) {
                 val cx by rememberUpdatedState(clockX)
                 val cy by rememberUpdatedState(clockY)
@@ -235,7 +234,6 @@ fun LockScreen(
                 }
             }
 
-            // システムウィジェットブロック
             if (showWidget && sysWidgetOn) {
                 val sx by rememberUpdatedState(sysX)
                 val sy by rememberUpdatedState(sysY)
@@ -267,7 +265,6 @@ fun LockScreen(
                 }
             }
 
-            // ログインブロック
             if (showLogin) {
                 val lx by rememberUpdatedState(loginX)
                 val ly by rememberUpdatedState(loginY)
@@ -295,7 +292,6 @@ fun LockScreen(
             }
         }
 
-        // 編集モード切替ボタン
         Box(
             Modifier
                 .align(Alignment.BottomEnd)
@@ -305,7 +301,7 @@ fun LockScreen(
         ) {
             Pill(active = editMode) {
                 Text(
-                    if (editMode) "完了" else "配置編集",
+                    stringResource(if (editMode) R.string.lock_edit_done else R.string.lock_edit_btn),
                     color = Color.White,
                     fontSize = 11.sp
                 )
