@@ -46,6 +46,7 @@ import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.layout.widthIn
 import androidx.compose.foundation.layout.wrapContentSize
+import androidx.compose.foundation.layout.wrapContentWidth
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
@@ -458,10 +459,10 @@ fun Taskbar(
             RoundedCornerShape(22.dp),
             offFill = Color(0xAA16151F)
         ) {
-            Box(Modifier.fillMaxWidth()) {
+            Box {
                 Row(
                     Modifier
-                        .fillMaxWidth()
+                        .wrapContentWidth()
                         .horizontalScroll(rememberScrollState())
                         .pointerInput(Unit) {
                             awaitPointerEventScope {
