@@ -10,6 +10,14 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
+import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
+import androidx.compose.animation.core.spring
+import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.ExperimentalFoundationApi
 import androidx.compose.foundation.Image
@@ -17,6 +25,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.combinedClickable
+import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.layout.Arrangement
@@ -26,11 +35,12 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.RowScope
 import androidx.compose.foundation.layout.Spacer
-import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.displayCutoutPadding
+import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.imePadding
+import androidx.compose.foundation.layout.offset
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
@@ -77,11 +87,13 @@ import androidx.compose.material3.TextFieldDefaults
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
+import androidx.compose.runtime.key
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.setValue
-import androidx.compose.runtime.key
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -91,12 +103,16 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.graphics.RectangleShape
-import androidx.compose.ui.graphics.SolidColor
 import androidx.compose.ui.graphics.asImageBitmap
-import androidx.compose.ui.graphics.drawscope.Stroke
+import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.input.pointer.PointerEventPass
+import androidx.compose.ui.input.pointer.PointerEventType
+import androidx.compose.ui.input.pointer.PointerType
+import androidx.compose.ui.input.pointer.pointerInput
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalDensity
+import androidx.compose.ui.platform.LocalViewConfiguration
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
@@ -108,24 +124,12 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.compose.ui.zIndex
 import androidx.core.graphics.drawable.toBitmap
 import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.delay
-import androidx.compose.animation.core.spring
-import androidx.compose.animation.core.animateFloatAsState
-import androidx.compose.foundation.gestures.detectDragGesturesAfterLongPress
-import androidx.compose.runtime.rememberCoroutineScope
-import androidx.compose.runtime.rememberUpdatedState
-import androidx.compose.ui.graphics.graphicsLayer
-import androidx.compose.ui.input.pointer.PointerEventPass
-import androidx.compose.ui.input.pointer.PointerEventType
-import androidx.compose.ui.input.pointer.PointerType
-import androidx.compose.ui.input.pointer.pointerInput
-import androidx.compose.ui.platform.LocalDensity
-import androidx.compose.ui.platform.LocalViewConfiguration
-import androidx.compose.ui.zIndex
 import kotlinx.coroutines.launch
 
 // ---------- 共通パーツ ----------
@@ -247,35 +251,45 @@ fun TopBar(
 
 private val DOCK_PITCH = 44.dp
 
-/** タスクバーの上に積もる雪（薄く沿って、右側に少し盛り、端が垂れる） */
+/** タスクバーの上に積もる雪（amount で積もり具合 0..1 を制御） */
 @Composable
-fun SnowCap(modifier: Modifier = Modifier, heavy: Boolean) {
+fun SnowCap(modifier: Modifier = Modifier, amount: Float) {
     val snowTop = Color(0xFFE3E9F2)
     val snowBottom = Color(0xFFC8D2E0)
     Canvas(modifier) {
         val w = size.width
         val h = size.height
-        val path = Path()
-        val baseH = if (heavy) h * 0.35f else h * 0.2f
+        val a = amount.coerceIn(0f, 1f)
 
-        path.moveTo(0f, h)
+        // 左右の端から少し減るように、横の幅も amount でわずかに縮める
+        val leftInset = w * 0.04f * (1f - a)
+        val rightInset = w * 0.04f * (1f - a)
+        val left = leftInset
+        val right = w - rightInset
+        val span = right - left
+
+        val baseH = h * (0.12f + 0.35f * a)
+
+        val path = Path()
+        path.moveTo(left, h)
+
         // 左端の垂れ
         path.cubicTo(
-            w * 0.005f, baseH + h * 0.18f,
-            w * 0.02f, baseH + h * 0.08f,
-            w * 0.05f, baseH
+            left + span * 0.005f, baseH + h * 0.18f * a,
+            left + span * 0.02f, baseH + h * 0.08f * a,
+            left + span * 0.05f, baseH
         )
         // 左〜中央：ほぼ平らだけど微妙に波打つ
-        path.quadraticBezierTo(w * 0.15f, baseH - h * 0.04f, w * 0.28f, baseH + h * 0.02f)
-        path.quadraticBezierTo(w * 0.42f, baseH + h * 0.06f, w * 0.58f, baseH)
-        path.quadraticBezierTo(w * 0.72f, baseH - h * 0.05f, w * 0.85f, baseH - h * 0.02f)
+        path.quadraticBezierTo(left + span * 0.15f, baseH - h * 0.04f * a, left + span * 0.28f, baseH + h * 0.02f * a)
+        path.quadraticBezierTo(left + span * 0.42f, baseH + h * 0.06f * a, left + span * 0.58f, baseH)
+        path.quadraticBezierTo(left + span * 0.72f, baseH - h * 0.05f * a, left + span * 0.85f, baseH - h * 0.02f * a)
         // 右側に少し盛り上がり
-        path.quadraticBezierTo(w * 0.92f, baseH - h * 0.18f, w * 0.96f, baseH - h * 0.06f)
+        path.quadraticBezierTo(left + span * 0.92f, baseH - h * 0.18f * a, left + span * 0.96f, baseH - h * 0.06f * a)
         // 右端の垂れ
         path.cubicTo(
-            w * 0.985f, baseH + h * 0.08f,
-            w * 0.995f, baseH + h * 0.18f,
-            w, h
+            left + span * 0.985f, baseH + h * 0.08f * a,
+            left + span * 0.995f, baseH + h * 0.18f * a,
+            right, h
         )
         path.close()
         drawPath(
@@ -403,8 +417,7 @@ fun Taskbar(
     onRemove: (String) -> Unit,
     onMove: (String, String) -> Unit,
     onCommit: () -> Unit,
-    snow: Boolean = false,
-    heavySnow: Boolean = false
+    snow: Boolean = false
 ) {
     val dens = LocalDensity.current
     val pitch = with(dens) { DOCK_PITCH.toPx() }
@@ -421,6 +434,18 @@ fun Taskbar(
         val d = kotlin.math.abs(p - centerX) / pitch
         return if (d > 2.6f) 0f else 7f * kotlin.math.exp(-(d / 1.4f) * (d / 1.4f))
     }
+
+    // 積もり具合 0..1 をゆっくり往復（積もる→満タン→崩れて減る→また積もる）
+    val infinite = rememberInfiniteTransition(label = "snowAccum")
+    val snowAmount by infinite.animateFloat(
+        initialValue = 0.15f,
+        targetValue = 1f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 12000, easing = LinearEasing),
+            repeatMode = RepeatMode.Reverse
+        ),
+        label = "snowAmount"
+    )
 
     Box(contentAlignment = Alignment.BottomCenter) {
         GlassBox(
@@ -538,7 +563,7 @@ fun Taskbar(
                     .width(maxW - 20.dp)
                     .height(16.dp)
                     .offset(y = (-10).dp),
-                heavy = heavySnow
+                amount = snowAmount
             )
         }
     }
