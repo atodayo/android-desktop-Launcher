@@ -247,7 +247,7 @@ fun TopBar(
 
 private val DOCK_PITCH = 44.dp
 
-/** タスクバーの上に積もる雪（左右の端が少し垂れて崩れる） */
+/** タスクバーの上に積もる雪（薄く沿って、右側に少し盛り、端が垂れる） */
 @Composable
 fun SnowCap(modifier: Modifier = Modifier, heavy: Boolean) {
     val snowTop = Color(0xFFE3E9F2)
@@ -256,31 +256,25 @@ fun SnowCap(modifier: Modifier = Modifier, heavy: Boolean) {
         val w = size.width
         val h = size.height
         val path = Path()
-        val bumps = 7
-        val baseHeight = if (heavy) h * 0.55f else h * 0.35f
+        val baseH = if (heavy) h * 0.35f else h * 0.2f
 
         path.moveTo(0f, h)
-        // 左端の垂れ（崩れ）
+        // 左端の垂れ
         path.cubicTo(
-            w * 0.01f, baseHeight + h * 0.35f,
-            w * 0.02f, baseHeight + h * 0.15f,
-            w * 0.05f, baseHeight - h * 0.05f
+            w * 0.005f, baseH + h * 0.18f,
+            w * 0.02f, baseH + h * 0.08f,
+            w * 0.05f, baseH
         )
-        var prevX = w * 0.05f
-        var prevY = baseHeight - h * 0.05f
-        for (i in 1..bumps) {
-            val x = w * (0.05f + 0.90f * i / bumps)
-            val y = baseHeight + sin(i * 2.1f) * h * 0.12f
-            val midX = (prevX + x) / 2f
-            val midY = (prevY + y) / 2f - h * 0.08f
-            path.quadraticBezierTo(midX, midY, x, y)
-            prevX = x
-            prevY = y
-        }
-        // 右端の垂れ（崩れ）
+        // 左〜中央：ほぼ平らだけど微妙に波打つ
+        path.quadraticBezierTo(w * 0.15f, baseH - h * 0.04f, w * 0.28f, baseH + h * 0.02f)
+        path.quadraticBezierTo(w * 0.42f, baseH + h * 0.06f, w * 0.58f, baseH)
+        path.quadraticBezierTo(w * 0.72f, baseH - h * 0.05f, w * 0.85f, baseH - h * 0.02f)
+        // 右側に少し盛り上がり
+        path.quadraticBezierTo(w * 0.92f, baseH - h * 0.18f, w * 0.96f, baseH - h * 0.06f)
+        // 右端の垂れ
         path.cubicTo(
-            w * 0.98f, baseHeight + h * 0.15f,
-            w * 0.99f, baseHeight + h * 0.35f,
+            w * 0.985f, baseH + h * 0.08f,
+            w * 0.995f, baseH + h * 0.18f,
             w, h
         )
         path.close()
@@ -539,10 +533,11 @@ fun Taskbar(
         if (snow) {
             SnowCap(
                 modifier = Modifier
-                    .matchParentSize()
-                    .height(14.dp)
                     .align(Alignment.TopCenter)
-                    .padding(horizontal = 18.dp),
+                    .padding(horizontal = 10.dp)
+                    .width(maxW - 20.dp)
+                    .height(16.dp)
+                    .offset(y = (-10).dp),
                 heavy = heavySnow
             )
         }
