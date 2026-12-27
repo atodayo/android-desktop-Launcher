@@ -77,7 +77,7 @@ fun SeasonalParticles(season: Season, modifier: Modifier = Modifier) {
         particles.forEach { p ->
             when (season) {
                 Season.WINTER -> {
-                    // ゆっくり落ちて、ほんの少し左右にふわふわ揺れる雪
+                    // ゆっくり落ちて、ほんの少し左右にふわふわ揺れる雪（小さめ・発光控えめ）
                     val travel = seconds * p.speed * 0.055f
                     val yNorm = (p.phase + travel) % 1f
                     val y = yNorm * (h + 80.dp.toPx()) - 40.dp.toPx()
@@ -85,25 +85,25 @@ fun SeasonalParticles(season: Season, modifier: Modifier = Modifier) {
                     val sway = sin(seconds * 0.65f * (0.5f + p.speed) + p.phase * 6.28f)
                     val x = (p.x + sway * 0.022f) * w
 
-                    val radius = (2.2f + p.size * 3.4f).dp.toPx()
-                    val alpha = 0.45f + 0.55f * p.shade
+                    val radius = (1.4f + p.size * 2.0f).dp.toPx()
+                    val alpha = 0.35f + 0.45f * p.shade
 
                     drawCircle(
                         brush = Brush.radialGradient(
                             colors = listOf(
-                                Color.White.copy(alpha = alpha),
-                                Color.White.copy(alpha = alpha * 0.35f),
+                                Color(0xFFE3E9F2).copy(alpha = alpha),
+                                Color(0xFFDCE3EC).copy(alpha = alpha * 0.25f),
                                 Color.Transparent
                             ),
                             center = Offset(x, y),
-                            radius = radius * 1.8f
+                            radius = radius * 1.5f
                         ),
-                        radius = radius * 1.8f,
+                        radius = radius * 1.5f,
                         center = Offset(x, y)
                     )
                     drawCircle(
-                        color = Color.White.copy(alpha = alpha),
-                        radius = radius * 0.55f,
+                        color = Color(0xFFF2F4F8).copy(alpha = alpha),
+                        radius = radius * 0.48f,
                         center = Offset(x, y)
                     )
                 }
