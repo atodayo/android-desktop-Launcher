@@ -10,12 +10,11 @@ import android.provider.Settings
 import android.widget.Toast
 import androidx.activity.compose.BackHandler
 import androidx.compose.animation.animateContentSize
+import androidx.compose.animation.core.Animatable
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
-import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
-import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.spring
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -130,6 +129,7 @@ import kotlin.math.cos
 import kotlin.math.roundToInt
 import kotlin.math.sin
 import kotlinx.coroutines.delay
+import kotlinx.coroutines.isActive
 import kotlinx.coroutines.launch
 
 // ---------- 共通パーツ ----------
@@ -261,7 +261,6 @@ fun SnowCap(modifier: Modifier = Modifier, amount: Float) {
         val h = size.height
         val a = amount.coerceIn(0f, 1f)
 
-        // 左右の端から少し減るように、横の幅も amount でわずかに縮める
         val leftInset = w * 0.04f * (1f - a)
         val rightInset = w * 0.04f * (1f - a)
         val left = leftInset
@@ -273,19 +272,15 @@ fun SnowCap(modifier: Modifier = Modifier, amount: Float) {
         val path = Path()
         path.moveTo(left, h)
 
-        // 左端の垂れ
         path.cubicTo(
             left + span * 0.005f, baseH + h * 0.18f * a,
             left + span * 0.02f, baseH + h * 0.08f * a,
             left + span * 0.05f, baseH
         )
-        // 左〜中央：ほぼ平らだけど微妙に波打つ
         path.quadraticBezierTo(left + span * 0.15f, baseH - h * 0.04f * a, left + span * 0.28f, baseH + h * 0.02f * a)
         path.quadraticBezierTo(left + span * 0.42f, baseH + h * 0.06f * a, left + span * 0.58f, baseH)
         path.quadraticBezierTo(left + span * 0.72f, baseH - h * 0.05f * a, left + span * 0.85f, baseH - h * 0.02f * a)
-        // 右側に少し盛り上がり
         path.quadraticBezierTo(left + span * 0.92f, baseH - h * 0.18f * a, left + span * 0.96f, baseH - h * 0.06f * a)
-        // 右端の垂れ
         path.cubicTo(
             left + span * 0.985f, baseH + h * 0.08f * a,
             left + span * 0.995f, baseH + h * 0.18f * a,
@@ -435,136 +430,149 @@ fun Taskbar(
         return if (d > 2.6f) 0f else 7f * kotlin.math.exp(-(d / 1.4f) * (d / 1.4f))
     }
 
-    // 積もり具合 0..1 をゆっくり往復（積もる→満タン→崩れて減る→また積もる）
-    val infinite = rememberInfiniteTransition(label = "snowAccum")
-    val snowAmount by infinite.animateFloat(
-        initialValue = 0.15f,
-        targetValue = 1f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 12000, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "snowAmount"
-    )
+    val snowAmount = remember { Animatable(0.2f) }
 
-    Box(contentAlignment = Alignment.BottomCenter) {
+    LaunchedEffect(snow, dock.size) {
+        if (!snow) {
+            snowAmount.snapTo(0f)
+            return@LaunchedEffect
+        }
+        snowAmount.snapTo(0.1f)
+        snowAmount.animateTo(
+            targetValue = 1f,
+            animationSpec = tween(durationMillis = 4000, easing = LinearEasing)
+        )
+        while (isActive) {
+            snowAmount.animateTo(0.4f, tween(8000, easing = LinearEasing))
+            snowAmount.animateTo(1f, tween(8000, easing = LinearEasing))
+        }
+    }
+
+    Box(
+        Modifier.wrapContentSize(Alignment.BottomCenter),
+        contentAlignment = Alignment.BottomCenter
+    ) {
         GlassBox(
             Modifier.widthIn(max = maxW).animateContentSize(),
             RoundedCornerShape(22.dp),
             offFill = Color(0xAA16151F)
         ) {
-        Row(
-            Modifier
-                .horizontalScroll(rememberScrollState())
-                .pointerInput(Unit) {
-                    awaitPointerEventScope {
-                        while (true) {
-                            val ev = awaitPointerEvent(PointerEventPass.Initial)
-                            val c = ev.changes.firstOrNull()
-                            pointerX = when {
-                                c == null || ev.type == PointerEventType.Exit -> null
-                                c.type == PointerType.Touch -> if (c.pressed) c.position.x else null
-                                else -> c.position.x
+            Box(Modifier.fillMaxWidth()) {
+                Row(
+                    Modifier
+                        .fillMaxWidth()
+                        .horizontalScroll(rememberScrollState())
+                        .pointerInput(Unit) {
+                            awaitPointerEventScope {
+                                while (true) {
+                                    val ev = awaitPointerEvent(PointerEventPass.Initial)
+                                    val c = ev.changes.firstOrNull()
+                                    pointerX = when {
+                                        c == null || ev.type == PointerEventType.Exit -> null
+                                        c.type == PointerType.Touch -> if (c.pressed) c.position.x else null
+                                        else -> c.position.x
+                                    }
+                                }
+                            }
+                        }
+                        .padding(horizontal = 5.dp, vertical = 9.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    val settingsLift by animateFloatAsState(
+                        targetValue = liftFor(pad + pitch / 2f),
+                        animationSpec = spring(dampingRatio = 0.55f, stiffness = 400f),
+                        label = "settingsLift"
+                    )
+                    Box(
+                        Modifier
+                            .bounceClickable(onOpenSettings)
+                            .size(44.dp)
+                            .graphicsLayer { translationY = -settingsLift * density }
+                            .clip(RoundedCornerShape(14.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        AppLogo(Modifier.size(24.dp))
+                    }
+
+                    val searchLift by animateFloatAsState(
+                        targetValue = liftFor(pad + pitch + pitch / 2f),
+                        animationSpec = spring(dampingRatio = 0.55f, stiffness = 400f),
+                        label = "searchLift"
+                    )
+                    Box(
+                        Modifier
+                            .bounceClickable(onSearch)
+                            .size(44.dp)
+                            .graphicsLayer { translationY = -searchLift * density }
+                            .clip(RoundedCornerShape(14.dp)),
+                        contentAlignment = Alignment.Center
+                    ) {
+                        QIcon(Icons.Filled.Search, 22.dp)
+                    }
+                    if (dock.isNotEmpty()) {
+                        Box(
+                            Modifier
+                                .padding(horizontal = 4.dp)
+                                .width(1.dp)
+                                .height(26.dp)
+                                .background(Color(0x33FFFFFF))
+                        )
+                    }
+                    dock.forEachIndexed { i, pkg ->
+                        key(pkg) {
+                            val cx = pad + pitch * 2 + (if (dock.isNotEmpty()) sepW else 0f) + i * pitch + pitch / 2f
+                            val targetX: Float = i * pitch + if (draggingPkg == pkg) dragOffset else 0f
+                            val animX by animateFloatAsState(
+                                targetValue = targetX,
+                                animationSpec = spring(dampingRatio = 0.75f, stiffness = 500f),
+                                label = "dockItemX_$pkg"
+                            )
+                            Box(Modifier.graphicsLayer { translationX = animX - i * pitch }) {
+                                DockApp(
+                                    pkg = pkg,
+                                    liftTarget = liftFor(cx),
+                                    dragging = draggingPkg == pkg,
+                                    dragOffset = 0f,
+                                    onDragStart = {
+                                        draggingPkg = pkg
+                                        dragOffset = 0f
+                                    },
+                                    onDrag = { dx: Float ->
+                                        dragOffset += dx
+                                        val list = currentDock
+                                        val idx = list.indexOf(pkg)
+                                        if (dragOffset > pitch / 2f && idx >= 0 && idx < list.lastIndex) {
+                                            onMove(pkg, list[idx + 1])
+                                            dragOffset -= pitch
+                                        } else if (dragOffset < -pitch / 2f && idx > 0) {
+                                            onMove(pkg, list[idx - 1])
+                                            dragOffset += pitch
+                                        }
+                                    },
+                                    onDragEnd = {
+                                        draggingPkg = null
+                                        dragOffset = 0f
+                                        onCommit()
+                                    },
+                                    onRemove = { onRemove(pkg) }
+                                )
                             }
                         }
                     }
                 }
-                .padding(horizontal = 5.dp, vertical = 9.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val settingsLift by animateFloatAsState(
-                targetValue = liftFor(pad + pitch / 2f),
-                animationSpec = spring(dampingRatio = 0.55f, stiffness = 400f),
-                label = "settingsLift"
-            )
-            Box(
-                Modifier
-                    .bounceClickable(onOpenSettings)
-                    .size(44.dp)
-                    .graphicsLayer { translationY = -settingsLift * density }
-                    .clip(RoundedCornerShape(14.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                AppLogo(Modifier.size(24.dp))
-            }
 
-            val searchLift by animateFloatAsState(
-                targetValue = liftFor(pad + pitch + pitch / 2f),
-                animationSpec = spring(dampingRatio = 0.55f, stiffness = 400f),
-                label = "searchLift"
-            )
-            Box(
-                Modifier
-                    .bounceClickable(onSearch)
-                    .size(44.dp)
-                    .graphicsLayer { translationY = -searchLift * density }
-                    .clip(RoundedCornerShape(14.dp)),
-                contentAlignment = Alignment.Center
-            ) {
-                QIcon(Icons.Filled.Search, 22.dp)
-            }
-            if (dock.isNotEmpty()) {
-                Box(
-                    Modifier
-                        .padding(horizontal = 4.dp)
-                        .width(1.dp)
-                        .height(26.dp)
-                        .background(Color(0x33FFFFFF))
-                )
-            }
-            dock.forEachIndexed { i, pkg ->
-                key(pkg) {
-                    val cx = pad + pitch * 2 + (if (dock.isNotEmpty()) sepW else 0f) + i * pitch + pitch / 2f
-                    val targetX: Float = i * pitch + if (draggingPkg == pkg) dragOffset else 0f
-                    val animX by animateFloatAsState(
-                        targetValue = targetX,
-                        animationSpec = spring(dampingRatio = 0.75f, stiffness = 500f),
-                        label = "dockItemX_$pkg"
+                if (snow) {
+                    SnowCap(
+                        modifier = Modifier
+                            .align(Alignment.TopCenter)
+                            .fillMaxWidth()
+                            .height(14.dp)
+                            .offset(y = (-9).dp)
+                            .padding(horizontal = 14.dp),
+                        amount = snowAmount.value
                     )
-                    Box(Modifier.graphicsLayer { translationX = animX - i * pitch }) {
-                        DockApp(
-                            pkg = pkg,
-                            liftTarget = liftFor(cx),
-                            dragging = draggingPkg == pkg,
-                            dragOffset = 0f,
-                            onDragStart = {
-                                draggingPkg = pkg
-                                dragOffset = 0f
-                            },
-                            onDrag = { dx: Float ->
-                                dragOffset += dx
-                                val list = currentDock
-                                val idx = list.indexOf(pkg)
-                                if (dragOffset > pitch / 2f && idx >= 0 && idx < list.lastIndex) {
-                                    onMove(pkg, list[idx + 1])
-                                    dragOffset -= pitch
-                                } else if (dragOffset < -pitch / 2f && idx > 0) {
-                                    onMove(pkg, list[idx - 1])
-                                    dragOffset += pitch
-                                }
-                            },
-                            onDragEnd = {
-                                draggingPkg = null
-                                dragOffset = 0f
-                                onCommit()
-                            },
-                            onRemove = { onRemove(pkg) }
-                        )
-                    }
                 }
             }
-        }
-        }
-        if (snow) {
-            SnowCap(
-                modifier = Modifier
-                    .align(Alignment.TopCenter)
-                    .padding(horizontal = 10.dp)
-                    .width(maxW - 20.dp)
-                    .height(16.dp)
-                    .offset(y = (-10).dp),
-                amount = snowAmount
-            )
         }
     }
 }
