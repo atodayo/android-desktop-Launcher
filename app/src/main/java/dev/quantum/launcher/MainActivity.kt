@@ -400,7 +400,9 @@ fun QuantumApp(tick: Int) {
                                         dock = dock.toMutableList().also { it.add(ib, it.removeAt(ia)) }
                                     }
                                 },
-                                onCommit = { store.saveDock(dock) }
+                                onCommit = { store.saveDock(dock) },
+                                snow = particlesOn && season == Season.WINTER,
+                                heavySnow = particlesOn && season == Season.WINTER
                             )
                         }
                     }
