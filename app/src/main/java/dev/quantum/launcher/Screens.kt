@@ -567,7 +567,7 @@ fun Taskbar(
                     SnowCap(
                         modifier = Modifier
                             .align(Alignment.TopCenter)
-                            .fillMaxWidth()
+                            .matchParentSize()
                             .height(14.dp)
                             .offset(y = (-9).dp)
                             .padding(horizontal = 14.dp),
