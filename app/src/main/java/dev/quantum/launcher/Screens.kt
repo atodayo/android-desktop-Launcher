@@ -253,7 +253,6 @@ fun TopBar(
 
 private val DOCK_PITCH = 44.dp
 
-/** タスクバーの上に積もる雪（amount で積もり具合 0..1 を制御） */
 @Composable
 fun SnowCap(modifier: Modifier = Modifier, amount: Float) {
     val snowTop = Color(0xFFE3E9F2)
@@ -567,7 +566,7 @@ fun Taskbar(
                     SnowCap(
                         modifier = Modifier
                             .align(Alignment.TopCenter)
-                            .matchParentSize()
+                            .fillMaxWidth()
                             .height(14.dp)
                             .offset(y = (-9).dp)
                             .padding(horizontal = 14.dp),
