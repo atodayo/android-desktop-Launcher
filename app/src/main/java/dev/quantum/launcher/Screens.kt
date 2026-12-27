@@ -273,7 +273,7 @@ fun SnowCap(modifier: Modifier = Modifier, heavy: Boolean) {
             val y = baseHeight + sin(i * 2.1f) * h * 0.12f
             val midX = (prevX + x) / 2f
             val midY = (prevY + y) / 2f - h * 0.08f
-            path.quadraticTo(midX, midY, x, y)
+            path.quadraticBezierTo(midX, midY, x, y)
             prevX = x
             prevY = y
         }
