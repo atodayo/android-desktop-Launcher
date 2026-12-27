@@ -401,8 +401,7 @@ fun QuantumApp(tick: Int) {
                                     }
                                 },
                                 onCommit = { store.saveDock(dock) },
-                                snow = particlesOn && season == Season.WINTER,
-                                heavySnow = particlesOn && season == Season.WINTER
+                                snow = particlesOn && season == Season.WINTER
                             )
                         }
                     }
