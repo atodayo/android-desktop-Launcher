@@ -98,6 +98,7 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.vector.ImageVector
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
@@ -246,6 +247,54 @@ fun TopBar(
 
 private val DOCK_PITCH = 44.dp
 
+/** タスクバーの上に積もる雪（左右の端が少し垂れて崩れる） */
+@Composable
+fun SnowCap(modifier: Modifier = Modifier, heavy: Boolean) {
+    val snowTop = Color(0xFFE3E9F2)
+    val snowBottom = Color(0xFFC8D2E0)
+    Canvas(modifier) {
+        val w = size.width
+        val h = size.height
+        val path = Path()
+        val bumps = 7
+        val baseHeight = if (heavy) h * 0.55f else h * 0.35f
+
+        path.moveTo(0f, h)
+        // 左端の垂れ（崩れ）
+        path.cubicTo(
+            w * 0.01f, baseHeight + h * 0.35f,
+            w * 0.02f, baseHeight + h * 0.15f,
+            w * 0.05f, baseHeight - h * 0.05f
+        )
+        var prevX = w * 0.05f
+        var prevY = baseHeight - h * 0.05f
+        for (i in 1..bumps) {
+            val x = w * (0.05f + 0.90f * i / bumps)
+            val y = baseHeight + sin(i * 2.1f) * h * 0.12f
+            val midX = (prevX + x) / 2f
+            val midY = (prevY + y) / 2f - h * 0.08f
+            path.quadraticTo(midX, midY, x, y)
+            prevX = x
+            prevY = y
+        }
+        // 右端の垂れ（崩れ）
+        path.cubicTo(
+            w * 0.98f, baseHeight + h * 0.15f,
+            w * 0.99f, baseHeight + h * 0.35f,
+            w, h
+        )
+        path.close()
+        drawPath(
+            path,
+            Brush.verticalGradient(
+                colors = listOf(snowTop, snowBottom),
+                startY = 0f,
+                endY = h
+            )
+        )
+    }
+}
+
 @Composable
 fun DockApp(
     pkg: String,
@@ -359,7 +408,9 @@ fun Taskbar(
     onOpenSettings: () -> Unit,
     onRemove: (String) -> Unit,
     onMove: (String, String) -> Unit,
-    onCommit: () -> Unit
+    onCommit: () -> Unit,
+    snow: Boolean = false,
+    heavySnow: Boolean = false
 ) {
     val dens = LocalDensity.current
     val pitch = with(dens) { DOCK_PITCH.toPx() }
@@ -377,112 +428,124 @@ fun Taskbar(
         return if (d > 2.6f) 0f else 7f * kotlin.math.exp(-(d / 1.4f) * (d / 1.4f))
     }
 
-    GlassBox(
-        Modifier.widthIn(max = maxW).animateContentSize(),
-        RoundedCornerShape(22.dp),
-        offFill = Color(0xAA16151F)
-    ) {
-    Row(
-        Modifier
-            .horizontalScroll(rememberScrollState())
-            .pointerInput(Unit) {
-                awaitPointerEventScope {
-                    while (true) {
-                        val ev = awaitPointerEvent(PointerEventPass.Initial)
-                        val c = ev.changes.firstOrNull()
-                        pointerX = when {
-                            c == null || ev.type == PointerEventType.Exit -> null
-                            c.type == PointerType.Touch -> if (c.pressed) c.position.x else null
-                            else -> c.position.x
+    Box(contentAlignment = Alignment.BottomCenter) {
+        GlassBox(
+            Modifier.widthIn(max = maxW).animateContentSize(),
+            RoundedCornerShape(22.dp),
+            offFill = Color(0xAA16151F)
+        ) {
+        Row(
+            Modifier
+                .horizontalScroll(rememberScrollState())
+                .pointerInput(Unit) {
+                    awaitPointerEventScope {
+                        while (true) {
+                            val ev = awaitPointerEvent(PointerEventPass.Initial)
+                            val c = ev.changes.firstOrNull()
+                            pointerX = when {
+                                c == null || ev.type == PointerEventType.Exit -> null
+                                c.type == PointerType.Touch -> if (c.pressed) c.position.x else null
+                                else -> c.position.x
+                            }
                         }
                     }
                 }
-            }
-            .padding(horizontal = 5.dp, vertical = 9.dp),
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        val settingsLift by animateFloatAsState(
-            targetValue = liftFor(pad + pitch / 2f),
-            animationSpec = spring(dampingRatio = 0.55f, stiffness = 400f),
-            label = "settingsLift"
-        )
-        Box(
-            Modifier
-                .bounceClickable(onOpenSettings)
-                .size(44.dp)
-                .graphicsLayer { translationY = -settingsLift * density }
-                .clip(RoundedCornerShape(14.dp)),
-            contentAlignment = Alignment.Center
+                .padding(horizontal = 5.dp, vertical = 9.dp),
+            verticalAlignment = Alignment.CenterVertically
         ) {
-            AppLogo(Modifier.size(24.dp))
-        }
-
-        val searchLift by animateFloatAsState(
-            targetValue = liftFor(pad + pitch + pitch / 2f),
-            animationSpec = spring(dampingRatio = 0.55f, stiffness = 400f),
-            label = "searchLift"
-        )
-        Box(
-            Modifier
-                .bounceClickable(onSearch)
-                .size(44.dp)
-                .graphicsLayer { translationY = -searchLift * density }
-                .clip(RoundedCornerShape(14.dp)),
-            contentAlignment = Alignment.Center
-        ) {
-            QIcon(Icons.Filled.Search, 22.dp)
-        }
-        if (dock.isNotEmpty()) {
+            val settingsLift by animateFloatAsState(
+                targetValue = liftFor(pad + pitch / 2f),
+                animationSpec = spring(dampingRatio = 0.55f, stiffness = 400f),
+                label = "settingsLift"
+            )
             Box(
                 Modifier
-                    .padding(horizontal = 4.dp)
-                    .width(1.dp)
-                    .height(26.dp)
-                    .background(Color(0x33FFFFFF))
+                    .bounceClickable(onOpenSettings)
+                    .size(44.dp)
+                    .graphicsLayer { translationY = -settingsLift * density }
+                    .clip(RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                AppLogo(Modifier.size(24.dp))
+            }
+
+            val searchLift by animateFloatAsState(
+                targetValue = liftFor(pad + pitch + pitch / 2f),
+                animationSpec = spring(dampingRatio = 0.55f, stiffness = 400f),
+                label = "searchLift"
             )
-        }
-        dock.forEachIndexed { i, pkg ->
-            key(pkg) {
-                val cx = pad + pitch * 2 + (if (dock.isNotEmpty()) sepW else 0f) + i * pitch + pitch / 2f
-                val targetX: Float = i * pitch + if (draggingPkg == pkg) dragOffset else 0f
-                val animX by animateFloatAsState(
-                    targetValue = targetX,
-                    animationSpec = spring(dampingRatio = 0.75f, stiffness = 500f),
-                    label = "dockItemX_$pkg"
+            Box(
+                Modifier
+                    .bounceClickable(onSearch)
+                    .size(44.dp)
+                    .graphicsLayer { translationY = -searchLift * density }
+                    .clip(RoundedCornerShape(14.dp)),
+                contentAlignment = Alignment.Center
+            ) {
+                QIcon(Icons.Filled.Search, 22.dp)
+            }
+            if (dock.isNotEmpty()) {
+                Box(
+                    Modifier
+                        .padding(horizontal = 4.dp)
+                        .width(1.dp)
+                        .height(26.dp)
+                        .background(Color(0x33FFFFFF))
                 )
-                Box(Modifier.graphicsLayer { translationX = animX - i * pitch }) {
-                    DockApp(
-                        pkg = pkg,
-                        liftTarget = liftFor(cx),
-                        dragging = draggingPkg == pkg,
-                        dragOffset = 0f,
-                        onDragStart = {
-                            draggingPkg = pkg
-                            dragOffset = 0f
-                        },
-                        onDrag = { dx: Float ->
-                            dragOffset += dx
-                            val list = currentDock
-                            val idx = list.indexOf(pkg)
-                            if (dragOffset > pitch / 2f && idx >= 0 && idx < list.lastIndex) {
-                                onMove(pkg, list[idx + 1])
-                                dragOffset -= pitch
-                            } else if (dragOffset < -pitch / 2f && idx > 0) {
-                                onMove(pkg, list[idx - 1])
-                                dragOffset += pitch
-                            }
-                        },
-                        onDragEnd = {
-                            draggingPkg = null
-                            dragOffset = 0f
-                            onCommit()
-                        },
-                        onRemove = { onRemove(pkg) }
+            }
+            dock.forEachIndexed { i, pkg ->
+                key(pkg) {
+                    val cx = pad + pitch * 2 + (if (dock.isNotEmpty()) sepW else 0f) + i * pitch + pitch / 2f
+                    val targetX: Float = i * pitch + if (draggingPkg == pkg) dragOffset else 0f
+                    val animX by animateFloatAsState(
+                        targetValue = targetX,
+                        animationSpec = spring(dampingRatio = 0.75f, stiffness = 500f),
+                        label = "dockItemX_$pkg"
                     )
+                    Box(Modifier.graphicsLayer { translationX = animX - i * pitch }) {
+                        DockApp(
+                            pkg = pkg,
+                            liftTarget = liftFor(cx),
+                            dragging = draggingPkg == pkg,
+                            dragOffset = 0f,
+                            onDragStart = {
+                                draggingPkg = pkg
+                                dragOffset = 0f
+                            },
+                            onDrag = { dx: Float ->
+                                dragOffset += dx
+                                val list = currentDock
+                                val idx = list.indexOf(pkg)
+                                if (dragOffset > pitch / 2f && idx >= 0 && idx < list.lastIndex) {
+                                    onMove(pkg, list[idx + 1])
+                                    dragOffset -= pitch
+                                } else if (dragOffset < -pitch / 2f && idx > 0) {
+                                    onMove(pkg, list[idx - 1])
+                                    dragOffset += pitch
+                                }
+                            },
+                            onDragEnd = {
+                                draggingPkg = null
+                                dragOffset = 0f
+                                onCommit()
+                            },
+                            onRemove = { onRemove(pkg) }
+                        )
+                    }
                 }
             }
         }
-    }
+        }
+        if (snow) {
+            SnowCap(
+                modifier = Modifier
+                    .matchParentSize()
+                    .height(14.dp)
+                    .align(Alignment.TopCenter)
+                    .padding(horizontal = 18.dp),
+                heavy = heavySnow
+            )
+        }
     }
 }
 
@@ -565,7 +628,6 @@ fun SearchScreen(
             extraDim = Color(0x44000000)
         ) {
             Column(Modifier.fillMaxSize().padding(16.dp)) {
-                // 検索バー（細め・角丸控えめ）
                 TextField(
                     value = q,
                     onValueChange = { q = it },
@@ -578,7 +640,7 @@ fun SearchScreen(
                         )
                     },
                     leadingIcon = { QIcon(Icons.Filled.Search, 16.dp) },
-                    textStyle = androidx.compose.ui.text.TextStyle(fontSize = 13.sp),
+                    textStyle = TextStyle(fontSize = 13.sp),
                     shape = RoundedCornerShape(14.dp),
                     colors = TextFieldDefaults.colors(
                         focusedContainerColor = Color(0x33FFFFFF),
@@ -596,7 +658,6 @@ fun SearchScreen(
 
                 Spacer(Modifier.height(12.dp))
 
-                // グリッド（余裕ある間隔）
                 LazyVerticalGrid(
                     columns = GridCells.Fixed(5),
                     modifier = Modifier.weight(1f).fillMaxWidth(),
@@ -644,7 +705,6 @@ fun SearchScreen(
 
                 Spacer(Modifier.height(10.dp))
 
-                // フッター
                 Row(
                     Modifier.fillMaxWidth(),
                     verticalAlignment = Alignment.CenterVertically,
